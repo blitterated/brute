@@ -135,7 +135,7 @@ async def test_list_tools(
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
         mcpTestConfigFile: Callable[[str], Path],
-    ):
+):
     async with AsyncExitStack() as stack:
         # Arrange
         mcp_mgr = McpServerManager(stack, mcpTestConfigFile("reverse"), logger_mock)
@@ -196,7 +196,7 @@ def test_add_tool_throws_exception_with_duplicate_key(logger_mock: LoggerMock, t
 def test_load_tools(
         logger_mock: LoggerMock,
         loadable_tools_stub: LoadableToolsStub,
-    ):
+):
     # Arrange
     tool_mgr = ToolManager(logger_mock)
 
@@ -256,7 +256,7 @@ def _test_remove_tool_with_populated_toolmanager(
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
         should_add_tool_mock: bool,
-    ):
+):
     # Arrange
     tool_mgr = ToolManager(logger_mock)
     tool_mgr.load_tools(loadable_tools_stub)
@@ -283,7 +283,7 @@ async def test_schemas_property(
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
         mcpTestConfigFile: Callable[[str], Path],
-    ):
+):
     async with AsyncExitStack() as stack:
         # Arrange
         test_tool_name = "reverse"
@@ -325,7 +325,7 @@ async def test_builtin_tools_property(
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
         mcpTestConfigFile: Callable[[str], Path],
-    ):
+):
     async with AsyncExitStack() as stack:
         # Arrange
         test_tool_name = "reverse"
@@ -357,7 +357,7 @@ async def test_mcp_tools_property(
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
         mcpTestConfigFile: Callable[[str], Path],
-    ):
+):
     async with AsyncExitStack() as stack:
         # Arrange
         test_tool_name = "reverse"
@@ -422,7 +422,7 @@ async def test_call_throws_exception_with_missing_tool(logger_mock: LoggerMock):
 async def test_call_returns_error_message_tool_run_method_failure(
         logger_mock: LoggerMock,
         tool_mock: ToolMock,
-    ):
+):
     async with AsyncExitStack() as stack:
         # Arrange
         tool_mgr = ToolManager(logger_mock)

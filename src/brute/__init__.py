@@ -1,7 +1,11 @@
 import brute.model_client as client
 import brute.tools as tools
 
-MODEL = "Qwen3.8-27B-8bit"
+#MODEL = "Llama-3.2-3B-Instruct-8bit"
+#MODEL = "Qwen2.5-Coder-7B-Instruct-MLX-8bit"
+MODEL = "Qwen3.5-9B-MLX-8bit"
+#MODEL = "Qwen3.8-27B-8bit"
+
 
 SYSTEM_PROMPT = """
 You are a coding agent running in the user's terminal.

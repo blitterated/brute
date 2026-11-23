@@ -1,11 +1,12 @@
 import json
 import pytest
-import sys
 
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Unpack
+
+from brute.logging import StdErrLogger
 
 
 @dataclass
@@ -14,6 +15,11 @@ class ExpectedFile:
     name:       str
     full_path:  str
     content:    str
+
+
+@pytest.fixture()
+def stderr_logger() -> StdErrLogger:
+    return StdErrLogger()
 
 
 @pytest.fixture()

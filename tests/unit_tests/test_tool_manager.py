@@ -232,15 +232,11 @@ async def test_load_tools_with_mcp(
         })
 
         tool_mgr = ToolManager(stderr_logger)
-#        tool_mgr.load_tools(loadable_tools_stub)
-#        tool_mgr.add_tool(tool_mock)
 
         mcp_mgr = McpServerManager(stack, test_mcp_cfg, stderr_logger)
-        stderr_logger.warn("test_load_tools_with_mcp(): Launching MCP servers.") # DEBUG
         await mcp_mgr.launch_servers()
 
         # Act
-        stderr_logger.warn("test_load_tools_with_mcp(): Loading MCP tools from McpServerManager.") # DEBUG
         tool_mgr.load_tools(mcp_mgr)
 
         # Acquire

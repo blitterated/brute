@@ -1,6 +1,5 @@
 import os
 import subprocess
-import sys # DEBUG
 
 from .builtin_tool import BuiltinTool
 from ..callable_tool import CallableTool
@@ -35,7 +34,6 @@ class RunCommandTool(BuiltinTool):
 
 
     async def run(self, args: dict) -> str:
-        print(f"\nRunCommandTool: run(): args: {args}", file=sys.stderr) # DEBUG
         return str(self.run_command(**args))
 
 

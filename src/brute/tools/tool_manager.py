@@ -19,6 +19,13 @@ class ToolManager:
 
 
     def add_tool(self, tool: CallableTool) -> None:
+
+        self._log.debug(f"ToolManager: add_tool(): '{tool.routing_name}'") # DEBUG
+        if len(self._tools) < 1: # DEBUG
+            self._log.debug("\t__no tools found__") # DEBUG
+        for t_name in self._tools.keys(): # DEBUG
+            self._log.debug(f"\t{t_name}'") # DEBUG
+
         if tool.routing_name in self._tools:
             raise Exception(f"'{tool.routing_name}' already exists in ToolManager's collection. Remove it first.")
 
@@ -27,6 +34,7 @@ class ToolManager:
 
     def load_tools(self, loadable: LoadableTools) -> None:
         for tool in loadable.tools:
+            self._log.debug(f"ToolManager: load_tools(): '{tool.routing_name}'") # DEBUG
             self.add_tool(tool)
 
 

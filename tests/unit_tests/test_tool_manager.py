@@ -215,7 +215,8 @@ def test_load_tools(
 
 @pytest.mark.asyncio
 async def test_load_tools_with_mcp(
-        logger_mock: LoggerMock,
+#        logger_mock: LoggerMock,
+        stderr_logger: StdErrLogger,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
         createMcpTestConfigFile: Callable[[dict], Path],
@@ -230,21 +231,23 @@ async def test_load_tools_with_mcp(
             }
         })
 
-        tool_mgr = ToolManager(logger_mock)
+        tool_mgr = ToolManager(stderr_logger)
 #        tool_mgr.load_tools(loadable_tools_stub)
 #        tool_mgr.add_tool(tool_mock)
 
-        mcp_mgr = McpServerManager(stack, test_mcp_cfg, logger_mock)
+        mcp_mgr = McpServerManager(stack, test_mcp_cfg, stderr_logger)
+        stderr_logger.warn("test_load_tools_with_mcp(): Launching MCP servers.") # DEBUG
         await mcp_mgr.launch_servers()
 
         # Act
+        stderr_logger.warn("test_load_tools_with_mcp(): Loading MCP tools from McpServerManager.") # DEBUG
         tool_mgr.load_tools(mcp_mgr)
 
         # Acquire
         found_tools: list[str] = tool_mgr.list_tools()
 
         # Assert
-        for mcp in ["time", "fetch", "weather"]:
+        for mcp in ["get_current_time", "convert_time", "get_time_ago", "fetch"]:
             assert mcp in found_tools
 
 

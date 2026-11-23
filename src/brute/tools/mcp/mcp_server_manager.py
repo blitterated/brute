@@ -104,6 +104,6 @@ class McpServerManager(LoadableTools):
                 self._log.warn(f"\t{tool.name}") # DEBUG
                 schema = self._generate_tool_schema(tool)
                 self._log.error(f"\t\t{schema}") # DEBUG
-                self._mcp_tools.append(McpTool(routing_name, schema, session))
+                self._mcp_tools.append(McpTool(tool.name, schema, session))
 
             self._log.info(f"MCP connected '{routing_name}': {[tl.name for tl in new_tools]}")

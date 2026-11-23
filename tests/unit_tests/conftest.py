@@ -47,11 +47,21 @@ def generate_expected_markdown_file(
     return generate
 
 
+def generateMcpTestConfig(*routing_names: str) -> str:
+    """Create config for an mcpServers.json config file."""
+    mcpServerConfigs: dict[str, dict] = { "mcpServers": {} }
+
+    for rtn in routing_names:
+        mcpServerConfigs["mcpServers"][rtn] = {
+            "command": "uv",
+            "args": [ "run", "tests/unit_tests/stdio_mcp_test_server.py" ]
+        }
+
+    return json.dumps(mcpServerConfigs)
+
+
 @pytest.fixture()
-def createMcpTestConfigFile(
-    tmp_path: Path,
-    mcpTestConfig: Callable[[str], str],
-) -> Callable[[str], Path]:
+def generateMcpTestConfigFile(tmp_path: Path) -> Callable[[str], Path]:
     """
     Generate and return an mcpServers.json file for testing purposes.
 
@@ -59,33 +69,9 @@ def createMcpTestConfigFile(
     In this case, it is just a simple string reversing MCP server.
     """
     def generate(*routing_names: str) -> Path:
-        mcpTestConfigContent = mcpTestConfig(*routing_names)
+        mcpTestConfigContent = generateMcpTestConfig(*routing_names)
         mcpTestConfigFile = tmp_path / "mcpServers.json"
         mcpTestConfigFile.write_text(mcpTestConfigContent, encoding="utf-8")
         return mcpTestConfigFile
-
-    return generate
-
-
-@pytest.fixture()
-def mcpTestConfig() -> Callable[[str], str]:
-    """
-    Generate and return multiple MCP server configurations for
-    an mcpServers.json file to be used during testing.
-
-    They're separate instances of the same MCP server (reverse)
-    but with a different routing name.
-    """
-    def generate(*routing_names: str) -> str:
-        """Create config for an mcpServers.json config file."""
-        mcpServerConfigs: dict[str, dict] = { "mcpServers": {} }
-
-        for rtname in routing_names:
-            mcpServerConfigs["mcpServers"][rtname] = {
-                "command": "uv",
-                "args": [ "run", "tests/unit_tests/stdio_mcp_test_server.py" ]
-            }
-
-        return json.dumps(mcpServerConfigs)
 
     return generate

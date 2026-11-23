@@ -213,6 +213,41 @@ def test_load_tools(
         assert t in found_tools
 
 
+@pytest.mark.asyncio
+async def test_load_tools_with_mcp(
+        logger_mock: LoggerMock,
+        loadable_tools_stub: LoadableToolsStub,
+        tool_mock: ToolMock,
+        createMcpTestConfigFile: Callable[[dict], Path],
+):
+    async with AsyncExitStack() as stack:
+        # Arrange
+        test_mcp_cfg = createMcpTestConfigFile({
+            "mcpServers": {
+                "time":    { "command": "uvx", "args": [ "mcp-server-time"    ] },
+                "fetch":   { "command": "uvx", "args": [ "mcp-server-fetch"   ] },
+                "weather": { "command": "uvx", "args": [ "mcp_weather_server" ] },
+            }
+        })
+
+        tool_mgr = ToolManager(logger_mock)
+#        tool_mgr.load_tools(loadable_tools_stub)
+#        tool_mgr.add_tool(tool_mock)
+
+        mcp_mgr = McpServerManager(stack, test_mcp_cfg, logger_mock)
+        await mcp_mgr.launch_servers()
+
+        # Act
+        tool_mgr.load_tools(mcp_mgr)
+
+        # Acquire
+        found_tools: list[str] = tool_mgr.list_tools()
+
+        # Assert
+        for mcp in ["time", "fetch", "weather"]:
+            assert mcp in found_tools
+
+
 # remove_tool() ############################################
 
 def test_remove_tool_with_empty_toolmanager(logger_mock: LoggerMock, tool_mock: ToolMock):

@@ -47,15 +47,15 @@ def test_list_files_throws_ex_with_bad_path():
 
 # read_file()
 
-def test_read_file(generate_expected_file: Callable[[str, bool], ExpectedFile]):
-    expected_file = generate_expected_file(filename="monkey")
+def test_read_file(generate_expected_markdown_file: Callable[[str, bool], ExpectedFile]):
+    expected_file = generate_expected_markdown_file(file_name="monkey")
     found_file_content = btools.ReadFileTool().read_file(expected_file.full_path)
     assert found_file_content == expected_file.content
 
 
 @pytest.mark.asyncio
-async def test_run_read_files(generate_expected_file: Callable[[str, bool], ExpectedFile]):
-    expected_file = generate_expected_file(filename="monkey")
+async def test_run_read_files(generate_expected_markdown_file: Callable[[str, bool], ExpectedFile]):
+    expected_file = generate_expected_markdown_file(file_name="monkey")
     found_file_content = await btools.ReadFileTool().run({ "path": expected_file.full_path })
     assert found_file_content == expected_file.content
 
@@ -70,8 +70,8 @@ def test_read_file_throws_ex_with_bad_path():
 # write_file()
 
 
-def test_write_file(generate_expected_file: ExpectedFile):
-    expected_file = generate_expected_file(filename="turnip", create=False)
+def test_write_file(generate_expected_markdown_file: ExpectedFile):
+    expected_file = generate_expected_markdown_file(file_name="turnip", create=False)
     expected_response = f"Saved {expected_file.full_path} ({len (expected_file.content)} characters)"
 
     found_response = btools.WriteFileTool().write_file(expected_file.full_path, expected_file.content)
@@ -83,8 +83,8 @@ def test_write_file(generate_expected_file: ExpectedFile):
 
 
 @pytest.mark.asyncio
-async def test_run_write_file(generate_expected_file: ExpectedFile):
-    expected_file = generate_expected_file(filename="turnip", create=False)
+async def test_run_write_file(generate_expected_markdown_file: ExpectedFile):
+    expected_file = generate_expected_markdown_file(file_name="turnip", create=False)
     expected_response = f"Saved {expected_file.full_path} ({len (expected_file.content)} characters)"
 
     tool_args = {

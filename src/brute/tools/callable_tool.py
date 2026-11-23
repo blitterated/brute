@@ -5,7 +5,6 @@ from typing import Protocol, runtime_checkable
 from .tool_exception import ToolException
 
 
-@runtime_checkable # <-- Enables usage of isinstance(tool, CallableTool)
 class CallableTool(Protocol):
     @property
     def routing_name(self) -> str: ...

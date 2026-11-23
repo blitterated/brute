@@ -134,11 +134,11 @@ async def test_list_tools(
         logger_mock: LoggerMock,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
-        mcpTestConfigFile: Callable[[str], Path],
+        createMcpTestConfigFile: Callable[[str], Path],
 ):
     async with AsyncExitStack() as stack:
         # Arrange
-        mcp_mgr = McpServerManager(stack, mcpTestConfigFile("reverse"), logger_mock)
+        mcp_mgr = McpServerManager(stack, createMcpTestConfigFile("reverse"), logger_mock)
         await mcp_mgr.launch_servers()
 
         tool_mgr = ToolManager(logger_mock)
@@ -282,13 +282,13 @@ async def test_schemas_property(
         logger_mock: LoggerMock,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
-        mcpTestConfigFile: Callable[[str], Path],
+        createMcpTestConfigFile: Callable[[str], Path],
 ):
     async with AsyncExitStack() as stack:
         # Arrange
         test_tool_name = "reverse"
 
-        mcp_mgr = McpServerManager(stack, mcpTestConfigFile(test_tool_name), logger_mock)
+        mcp_mgr = McpServerManager(stack, createMcpTestConfigFile(test_tool_name), logger_mock)
         await mcp_mgr.launch_servers()
 
         tool_mgr = ToolManager(logger_mock)
@@ -324,13 +324,13 @@ async def test_builtin_tools_property(
         logger_mock: LoggerMock,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
-        mcpTestConfigFile: Callable[[str], Path],
+        createMcpTestConfigFile: Callable[[str], Path],
 ):
     async with AsyncExitStack() as stack:
         # Arrange
         test_tool_name = "reverse"
 
-        mcp_mgr = McpServerManager(stack, mcpTestConfigFile(test_tool_name), logger_mock)
+        mcp_mgr = McpServerManager(stack, createMcpTestConfigFile(test_tool_name), logger_mock)
         await mcp_mgr.launch_servers()
 
         tool_mgr = ToolManager(logger_mock)
@@ -356,13 +356,13 @@ async def test_mcp_tools_property(
         logger_mock: LoggerMock,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
-        mcpTestConfigFile: Callable[[str], Path],
+        createMcpTestConfigFile: Callable[[str], Path],
 ):
     async with AsyncExitStack() as stack:
         # Arrange
         test_tool_name = "reverse"
 
-        mcp_mgr = McpServerManager(stack, mcpTestConfigFile(test_tool_name), logger_mock)
+        mcp_mgr = McpServerManager(stack, createMcpTestConfigFile(test_tool_name), logger_mock)
 
         await mcp_mgr.launch_servers()
 

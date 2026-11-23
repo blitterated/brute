@@ -12,7 +12,7 @@ from brute.tools import ToolManager
 from brute.tools.mcp import McpServerManager
 
 @pytest.mark.asyncio
-async def test_mcp_stack(mcpTestConfigFile, std_err_logger):
+async def test_mcp_stack(createMcpTestConfigFile, std_err_logger):
     async with AsyncExitStack() as stack:
         # Arrange
         routing_name = "reverse"
@@ -20,7 +20,7 @@ async def test_mcp_stack(mcpTestConfigFile, std_err_logger):
         tool_arguments = { "aString": test_string }
         expected_mcp_tool_response = "\n!sguj rouqil nezod evif htiw xob ym kcaP"
 
-        mcp_mgr = McpServerManager(stack, mcpTestConfigFile(routing_name), std_err_logger)
+        mcp_mgr = McpServerManager(stack, createMcpTestConfigFile(routing_name), std_err_logger)
         await mcp_mgr.launch_servers()
 
         tool_mgr = ToolManager(std_err_logger)
@@ -34,12 +34,12 @@ async def test_mcp_stack(mcpTestConfigFile, std_err_logger):
 
 
 @pytest.mark.asyncio
-async def test_tools_property(mcpTestConfigFile, std_err_logger):
+async def test_tools_property(createMcpTestConfigFile, std_err_logger):
     async with AsyncExitStack() as stack:
         # Arrange
         expected_mcp_tools = sorted([f"reverse_{x+1}" for x in range(5)])
 
-        mcp_mgr = McpServerManager(stack, mcpTestConfigFile(*expected_mcp_tools), std_err_logger)
+        mcp_mgr = McpServerManager(stack, createMcpTestConfigFile(*expected_mcp_tools), std_err_logger)
         await mcp_mgr.launch_servers()
 
         # Act

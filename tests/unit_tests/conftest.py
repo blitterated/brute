@@ -48,7 +48,7 @@ def generate_expected_markdown_file(
 
 
 @pytest.fixture()
-def mcpTestConfigFile(
+def createMcpTestConfigFile(
     tmp_path: Path,
     mcpTestConfig: Callable[[str], str],
 ) -> Callable[[str], Path]:

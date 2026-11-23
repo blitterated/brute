@@ -47,31 +47,47 @@ def generate_expected_markdown_file(
     return generate
 
 
-def generateMcpTestConfig(*routing_names: str) -> str:
-    """Create config for an mcpServers.json config file."""
-    mcpServerConfigs: dict[str, dict] = { "mcpServers": {} }
+@pytest.fixture()
+def createMcpTestConfigFile(tmp_path: Path) -> Callable[[dict], Path]:
+    """
+    Generate and return a temp mcpServers.json file for testing purposes.
+    """
+    def generate(mcp_cfg: dict) -> Path:
+        mcp_cfg_content = json.dumps(mcp_cfg)
+        mcp_test_cfg_file = tmp_path / "mcpServers.json"
+        mcp_test_cfg_file.write_text(mcp_cfg_content, encoding="utf-8")
+        return mcp_test_cfg_file
+    return generate
 
-    for rtn in routing_names:
-        mcpServerConfigs["mcpServers"][rtn] = {
+
+def generateMcpTestConfig(*routing_names: str) -> dict:
+    """
+    Create config for an mcpServers.json config file.
+
+    All servers will point to an instance of stdio_mcp_test_server.py.
+    """
+    mcpServerConfigs: dict = { "mcpServers": {} }
+
+    for rtnm in routing_names:
+        mcpServerConfigs["mcpServers"][rtnm] = {
             "command": "uv",
             "args": [ "run", "tests/unit_tests/stdio_mcp_test_server.py" ]
         }
 
-    return json.dumps(mcpServerConfigs)
+    return mcpServerConfigs
 
 
 @pytest.fixture()
-def generateMcpTestConfigFile(tmp_path: Path) -> Callable[[str], Path]:
+def generateMcpTestConfigFile(
+    createMcpTestConfigFile: Callable[[str], Path]
+) -> Callable[[str], Path]:
     """
     Generate and return an mcpServers.json file for testing purposes.
 
-    This file is used by brute to identify and run MCP servers.
-    In this case, it is just a simple string reversing MCP server.
+    Each server entry will use one of the routing_names passed in, and
+    each will also point to an instance of stdio_mcp_test_server.py.
     """
     def generate(*routing_names: str) -> Path:
-        mcpTestConfigContent = generateMcpTestConfig(*routing_names)
-        mcpTestConfigFile = tmp_path / "mcpServers.json"
-        mcpTestConfigFile.write_text(mcpTestConfigContent, encoding="utf-8")
-        return mcpTestConfigFile
-
+        mcp_test_cfg_content = generateMcpTestConfig(*routing_names)
+        return createMcpTestConfigFile(mcp_test_cfg_content)
     return generate

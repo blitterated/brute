@@ -31,10 +31,16 @@ class McpServerManager(LoadableTools):
 
     @property
     def tools(self) -> Sequence[CallableTool]:
+        """
+        Return a shallow copy list of tools managed by McpServerManager instance.
+        """
         return copy(self._mcp_tools)
 
 
     def _generate_tool_schema(self, tool) -> dict:
+        """
+        Generate a tool schema that can be sent to a model API like OpenAI's or Anthropic's.
+        """
         return {
             "type": "function",
             "function": {
@@ -45,11 +51,18 @@ class McpServerManager(LoadableTools):
         }
 
     def _get_server_params_from_spec(self, spec: dict) -> StdioServerParameters:
+        """
+        Generate model API ready paramters from the spec.
+
+        The spec parameter is the command and arguments used to run a particular MCP server.
+        """
         return StdioServerParameters(command=spec["command"], args=spec["args"])
 
 
     async def _start_server(self, params: StdioServerParameters) -> ClientSession:
-        """Launch an MCP server process in an async context."""
+        """
+        Launch an MCP server process in an async context.
+        """
         read, write = await self._stack.enter_async_context(stdio_client(params))
         session = await self._stack.enter_async_context(ClientSession(read, write))
         await session.initialize()
@@ -57,19 +70,20 @@ class McpServerManager(LoadableTools):
 
 
     async def launch_servers(self) -> None:
-        """Read in mcpServers.json config, fetch tool schemas, and launch each MCP server."""
-
+        """
+        Read in mcpServers.json config, fetch tool schemas, and launch each MCP server.
+        """
         if len(self._mcp_configs) < 1:
             self._log.warn("WARNING: mcpServers.json is empty.")
 
-        for routing_name, spec in self._mcp_configs.items():
+        for server, spec in self._mcp_configs.items():
             params = self._get_server_params_from_spec(spec)
 
             # Start the MCP server and capture its session instance.
             try:
                 session = await self._start_server(params)
             except Exception as ex:
-                self._log.error(f"ERROR: launch_servers() failed to start '{routing_name}'\n{ex}")
+                self._log.error(f"ERROR: launch_servers() failed to start '{server}'\n{ex}")
                 continue
 
             # Gather tool schemas from each MCP server process.
@@ -78,12 +92,17 @@ class McpServerManager(LoadableTools):
                 list_tools_result = (await session.list_tools())
                 new_tools = list_tools_result.tools
             except Exception as ex:
-                self._log.error(f"ERROR: session.list_tools() failed: '{routing_name}'\n{ex}")
+                self._log.error(f"ERROR: session.list_tools() failed: '{server}'\n{ex}")
                 continue
 
             # Build the McpTools
+            self._log.warn(f"\nMcpServerManager: launch_servers(): Adding MCP tools for {server}") # DEBUG
             for tool in new_tools:
                 schema = self._generate_tool_schema(tool)
-                self._mcp_tools.append(McpTool(tool.name, schema, session))
 
-            self._log.info(f"MCP connected '{routing_name}': {[tl.name for tl in new_tools]}")
+                self._log.info(f"\t{tool.name}") # DEBUG
+                self._log.debug(f"\t\t{schema}") # DEBUG
+
+                self._mcp_tools.append(McpTool(server, tool.name, schema, session))
+
+            self._log.info(f"MCP connected '{server}': {[tl.name for tl in new_tools]}")

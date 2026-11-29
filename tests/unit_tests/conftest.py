@@ -78,7 +78,7 @@ def generateMcpTestConfig(*mcp_server_names: str) -> dict:
         mcpServerConfigs["mcpServers"][mcp] = {
             "command": "uv",
             "args": [ "run", "tests/unit_tests/stdio_mcp_test_server.py" ],
-            #"args": [ "run", "tests/unit_tests/old_stdio_mcp_test_server.py" ],
+            #"args": [ "run", "tests/unit_tests/broken_stdio_mcp_test_server.py" ],
         }
 
     return mcpServerConfigs

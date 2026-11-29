@@ -1,4 +1,3 @@
-import codecs
 import json
 import sys
 
@@ -25,28 +24,45 @@ RESPONSE_TO_INITIALIZE_CALL = {
         },
     },
     "serverInfo": {
-        "name": "stdio_mcp_test_server",
-        "version": "0.0.2",
+        "name": "old_stdio_mcp_test_server",
+        "version": "0.0.1",
     },
 }
 
 
-def generate_string_op_schema(tool_name: str) -> dict:
-    return {
-        "name": tool_name,
-        "description": f"{tool_name}.\n\nArgs:\n    aString\n",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "aString": {
-                    "title": "aString",
-                    "type": "string",
-                    "description": f"The target string to {tool_name}.",
-                },
+REVERSE_TOOL_SCHEMA = {
+    "name": "reverse",
+    "description": "Reverse a string.\n\nArgs:\n    aString\n",
+    "inputSchema": {
+        "type": "object",
+        "properties": {
+            "aString": {
+                "title": "aString",
+                "type": "string",
+                "description": "The target string to reverse.",
             },
-            "required": ["aString"],
         },
+        "required": ["aString"],
+    },
+}
+
+ROT13_TOOL_SCHEMA = {
+    "name": "rot13",
+    "description": "ROT13 a string.\n\nArgs:\n    aString\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "aString": {
+          "title": "aString",
+          "type": "string",
+          "description": "The target string to rot13."
+        }
+      },
+      "required": [
+        "aString"
+      ]
     }
+  }
 
 
 def log(msg: str) -> None:
@@ -55,18 +71,13 @@ def log(msg: str) -> None:
         sys.stderr.flush()
 
 
-REVERSE_TOOL_NAME = "reverse"
-ROT13_TOOL_NAME   = "rot13"
-
-SERVER_NAME  = "stdio_mcp_test_server"
-TOOL_NAMES   = [REVERSE_TOOL_NAME, ROT13_TOOL_NAME]
-TOOL_SCHEMAS = dict(zip(TOOL_NAMES, map(lambda tn: generate_string_op_schema(tn), TOOL_NAMES)))
-log(f"Tool schemas: {TOOL_SCHEMAS}") # DEBUG
+log(f"Reverse tool schemas: {REVERSE_TOOL_SCHEMA}") # DEBUG
+log(f"ROT13 tool schemas: {ROT13_TOOL_SCHEMA}") # DEBUG
 
 
 def emit(payload: dict) -> None:
     """Print one JSON object per line and flush immediately."""
-    sys.stdout.write(json.dumps(payload, separators=(",", ":")))
+    sys.stdout.write(json.dumps(payload, separators=(",", ":")) + "\n")
     sys.stdout.flush()
     log(f"emitted:\n{json.dumps(payload, indent=2)}") # DEBUG
 
@@ -75,30 +86,10 @@ def emit_result(request_id: int, result: object) -> None:
     if not isinstance(result, str) and not isinstance(result, dict):
         raise ValueError(f"result must be of type str or dict. {type(result)} was received.")
 
-    response_result = {
+    emit({
        "jsonrpc": "2.0",
        "id": request_id,
        "result": result,
-    }
-
-    log(f"emit_result(): \n{json.dumps(response_result, indent=2)}") # DEBUG
-
-    emit(response_result)
-
-
-def emit_tool_call_result(request_id: int, text: str, is_error: bool) -> None:
-    emit({
-        "jsonrpc": "2.0",
-        "id": request_id,
-        "result": {
-            "content": [
-                {
-                    "type": "text",
-                    "text": text,
-                }
-            ],
-            "isError": is_error,
-        }
     })
 
 
@@ -113,19 +104,6 @@ def emit_mcp_error(message: str, code: int):
             },
         }
     )
-
-
-def extract_message_from_json(json_req) -> str:
-    method = json_req.get("method")
-    log(f"extract_message_from_json(): {method = }") # DEBUG
-    return method
-
-
-def extract_request_id_from_json(json_req) -> int:
-    request_id_raw = json_req.get("id")
-    log(f"extract_request_id_from_json(): {request_id_raw = }") # DEBUG
-    request_id = int(request_id_raw)
-    return request_id
 
 
 def main() -> None:
@@ -150,50 +128,123 @@ def main() -> None:
             emit_mcp_error(message="Invalid Request", code=-32600)
             continue
 
-        method = extract_message_from_json(request)
+        method = request.get("method")
+        log(f"main(): {method =}") # DEBUG
 
-        if method == "notifications/initialized":
-            continue
-
-        request_id = extract_request_id_from_json(request)
+        request_id = request.get("id")
+        log(f"main(): {request_id =}") # DEBUG
 
         if method == "initialize":
-            emit_result(request_id, RESPONSE_TO_INITIALIZE_CALL)
+            initialize_result = {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "result": RESPONSE_TO_INITIALIZE_CALL,
+            }
+
+            log(f"emit_result(): initialize_result:\n{json.dumps(initialize_result, indent=2)}") # DEBUG
+
+            emit(initialize_result)
+
+
+        elif method == "notifications/initialized":
+            # Do nothing, matching the bash script.
+            log(f"emit_result(): notifications/initialized called") # DEBUG
+            continue
 
         elif method == "tools/list":
-            emit_result(request_id, {"tools": list(TOOL_SCHEMAS.values())})
+            tools_list_response = {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "result": {
+                    "tools": [
+                        REVERSE_TOOL_SCHEMA,
+                        ROT13_TOOL_SCHEMA,
+                    ],
+                },
+            }
+
+            log(f"emit_result(): tools_list_response:\n{json.dumps(tools_list_response, indent=2)}") # DEBUG
+
+            # pydantic_core._pydantic_core.ValidationError: 1 validation error for ListToolsResult
+            # tools.0.inputSchema.type
+            #   Input should be 'object' [type=literal_error, input_value='string', input_type=str]
+            #     For further information visit https://errors.pydantic.dev/2.13/v/literal_error
+            emit(tools_list_response)
 
         elif method == "resources/list":
-            # We're not serving any resources
-            emit_result(request_id, {"resources": []})
+            resources_list_result = {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "result": {
+                    "resources": [],
+                },
+            }
+
+            log(f"emit_result(): resources_list_result:\n{json.dumps(resources_list_result, indent=2)}") # DEBUG
+
+            emit(resources_list_result)
+
 
         elif method == "prompts/list":
-            # We're not serving any prompts
-            emit_result(request_id, {"prompts": []})
+            prompts_list_result = {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "result": {
+                    "resources": [],
+                },
+            }
+
+            log(f"emit_result(): resources_list_result:\n{json.dumps(prompts_list_result, indent=2)}") # DEBUG
+
+            emit(prompts_list_result)
+
 
         elif method == "tools/call":
-            params    = request.get("params", {})
-            tool_name = params.get("name", {})
+            params = request.get("params", {})
+            if not isinstance(params, dict):
+                params = {}
+
             arguments = params.get("arguments", {})
-            aString   = arguments.get("aString")
+            if not isinstance(arguments, dict):
+                arguments = {}
+
+            aString = arguments.get("aString")
 
             if aString == "" or aString is None:
-                err_text: str = "Missing or invalid argument: aString must not be None or empty."
-                emit_tool_call_result(request_id, err_text, True)
+                emit(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": request_id,
+                        "result": {
+                            "content": [
+                                {
+                                    "type": "text",
+                                    "text": "Missing or invalid argument: aString must not be None or empty.",
+                                }
+                            ],
+                            "isError": True,
+                        },
+                    }
+                )
                 continue
 
-            tool_result = "You should never see this text as a tool_result."
-            if tool_name == REVERSE_TOOL_NAME:
-                tool_result = aString[::-1]
-                is_error    = False
-            elif tool_name == ROT13_TOOL_NAME:
-                tool_result = codecs.encode(aString, "rot_13")
-                is_error    = False
-            else:
-                tool_result = f"Unknown tool: {tool_name}"
-                is_error    = True
+            reversedString = aString[::-1]
 
-            emit_tool_call_result(request_id, f"\n{tool_result}", is_error)
+            emit(
+                {
+                    "jsonrpc": "2.0",
+                    "id": request_id,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": f"\n{reversedString}",
+                            }
+                        ],
+                        "isError": False,
+                    },
+                }
+            )
 
         else:
             emit_mcp_error(message="Method not found", code=-32601)
@@ -203,16 +254,5 @@ if __name__ == "__main__":
     main()
 
 
-# Example of an incoming tool call:
-#
-#   {
-#     "jsonrpc": "2.0",
-#     "id": 3,
-#     "method": "tools/call",
-#     "params": {
-#       "name": "reverse",
-#       "arguments": {
-#         "aString": "Pack my box with five dozen liquor jugs!"
-#       }
-#     }
-#   }
+
+

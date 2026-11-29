@@ -10,6 +10,11 @@ _ENABLE_LOGGING = False
 
 
 def log(msg: str) -> None:
+    """
+    Basic logging to STDERR.
+
+    Logging to STDOUT would corrupt the communication between the STDIO MCP server and client.
+    """
     if _ENABLE_LOGGING:
         sys.stderr.write(f"{ansi.fg.bright.yellow}[STDIO_TEST_MCP]: {msg}{ansi.reset}\n")
         sys.stderr.flush()
@@ -38,6 +43,11 @@ RESPONSE_TO_INITIALIZE_CALL = {
 
 
 def generate_string_op_schema(tool_name: str) -> dict:
+    """
+    Generate a tool schema from a template.
+
+    This only generates a valid tool schema for a tool that ingests and returns a string,
+    """
     return {
         "name": tool_name,
         "description": f"{tool_name}.\n\nArgs:\n    aString\n",
@@ -67,13 +77,18 @@ log(f"Tool schemas: {TOOL_SCHEMAS}") # DEBUG
 
 
 def emit(payload: dict) -> None:
-    """Print one JSON object per line and flush immediately."""
+    """
+    Print one JSON object per line and flush immediately.
+    """
     sys.stdout.write(json.dumps(payload, separators=(",", ":")) + "\n")
     sys.stdout.flush()
     log(f"emitted:\n{json.dumps(payload, indent=2)}") # DEBUG
 
 
 def emit_result(request_id: int, result: object) -> None:
+    """
+    Emit a result for a request using boilerplate JSON.
+    """
     if not isinstance(result, str) and not isinstance(result, dict):
         raise ValueError(f"result must be of type str or dict. {type(result)} was received.")
 
@@ -85,6 +100,9 @@ def emit_result(request_id: int, result: object) -> None:
 
 
 def emit_mcp_error(message: str, code: int):
+    """
+    Emit a JSON result reporting an error.
+    """
     emit(
         {
             "jsonrpc": "2.0",

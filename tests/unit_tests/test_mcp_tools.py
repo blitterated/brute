@@ -24,7 +24,7 @@ async def test_mcp_stack(generateMcpTestConfigFile, std_err_logger):
         # Arrange
         tool_name = "reverse"
         tool_arguments = { "aString": "Pack my box with five dozen liquor jugs!" }
-        expected_mcp_tool_response = "\n!sguj rouqil nezod evif htiw xob ym kcaP"
+        expected_mcp_tool_response = "!sguj rouqil nezod evif htiw xob ym kcaP"
 
         mcp_mgr = McpServerManager(stack, generateMcpTestConfigFile(mcp_server_name), std_err_logger)
         await mcp_mgr.launch_servers()
@@ -46,8 +46,8 @@ async def test_mcp_stack_multiple_calls(generateMcpTestConfigFile, std_err_logge
         reverse_tool_name         = "reverse"
         rot13_tool_name           = "rot13"
         reverse_tool_arguments    = { "aString": "The five boxing wizards jump quickly." }
-        expected_reverse_response = "\n.ylkciuq pmuj sdraziw gnixob evif ehT"
-        expected_rot13_response   = "poop"
+        expected_reverse_response = ".ylkciuq pmuj sdraziw gnixob evif ehT"
+        expected_rot13_response   = ".lyxpvhd czhw fqenmvj tavkbo rivs ruG"
 
         mcp_mgr = McpServerManager(stack, generateMcpTestConfigFile(mcp_server_name), std_err_logger)
         await mcp_mgr.launch_servers()

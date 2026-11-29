@@ -1,3 +1,4 @@
+import codecs
 import json
 import sys
 
@@ -200,13 +201,10 @@ def main() -> None:
 
 
         elif method == "tools/call":
-            params = request.get("params", {})
-            if not isinstance(params, dict):
-                params = {}
-
+            params    = request.get("params", {})
+            tool_name = params.get("name", {})
             arguments = params.get("arguments", {})
-            if not isinstance(arguments, dict):
-                arguments = {}
+            aString   = arguments.get("aString")
 
             aString = arguments.get("aString")
 
@@ -228,7 +226,15 @@ def main() -> None:
                 )
                 continue
 
-            reversedString = aString[::-1]
+            if tool_name == "reverse":
+                tool_result = aString[::-1]
+                is_error    = False
+            elif tool_name == "rot13":
+                tool_result = codecs.encode(aString, "rot_13")
+                is_error    = False
+            else:
+                tool_result = f"Unknown tool: {tool_name}"
+                is_error    = True
 
             emit(
                 {
@@ -238,7 +244,8 @@ def main() -> None:
                         "content": [
                             {
                                 "type": "text",
-                                "text": f"\n{reversedString}",
+#                                "text": f"\n{tool_result}",
+                                "text": tool_result,
                             }
                         ],
                         "isError": False,

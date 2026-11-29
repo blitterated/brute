@@ -5,8 +5,8 @@ import sys
 from brute.ansi import ansi
 
 
-_ENABLE_LOGGING = True
-#_ENABLE_LOGGING = False
+#_ENABLE_LOGGING = True
+_ENABLE_LOGGING = False
 
 
 RESPONSE_TO_INITIALIZE_CALL = {

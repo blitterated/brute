@@ -5,8 +5,14 @@ import sys
 from brute.ansi import ansi
 
 
-_ENABLE_LOGGING = True
-#_ENABLE_LOGGING = False
+#_ENABLE_LOGGING = True
+_ENABLE_LOGGING = False
+
+
+def log(msg: str) -> None:
+    if _ENABLE_LOGGING:
+        sys.stderr.write(f"{ansi.fg.bright.yellow}[STDIO_TEST_MCP]: {msg}{ansi.reset}\n")
+        sys.stderr.flush()
 
 
 RESPONSE_TO_INITIALIZE_CALL = {
@@ -66,10 +72,6 @@ ROT13_TOOL_SCHEMA = {
   }
 
 
-def log(msg: str) -> None:
-    if _ENABLE_LOGGING:
-        sys.stderr.write(f"{ansi.fg.bright.yellow}[STDIO_TEST_MCP]: {msg}{ansi.reset}\n")
-        sys.stderr.flush()
 
 
 log(f"Reverse tool schemas: {REVERSE_TOOL_SCHEMA}") # DEBUG

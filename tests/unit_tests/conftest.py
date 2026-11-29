@@ -66,7 +66,7 @@ def createMcpTestConfigFile(tmp_path: Path) -> Callable[[dict], Path]:
     return generate
 
 
-def generateMcpTestConfig(*routing_names: str) -> dict:
+def generateMcpTestConfig(*mcp_server_names: str) -> dict:
     """
     Create config for an mcpServers.json config file.
 
@@ -74,10 +74,11 @@ def generateMcpTestConfig(*routing_names: str) -> dict:
     """
     mcpServerConfigs: dict = { "mcpServers": {} }
 
-    for rtnm in routing_names:
-        mcpServerConfigs["mcpServers"][rtnm] = {
+    for mcp in mcp_server_names:
+        mcpServerConfigs["mcpServers"][mcp] = {
             "command": "uv",
-            "args": [ "run", "tests/unit_tests/stdio_mcp_test_server.py" ]
+            "args": [ "run", "tests/unit_tests/stdio_mcp_test_server.py" ],
+            #"args": [ "run", "tests/unit_tests/old_stdio_mcp_test_server.py" ],
         }
 
     return mcpServerConfigs
@@ -93,7 +94,7 @@ def generateMcpTestConfigFile(
     Each server entry will use one of the routing_names passed in, and
     each will also point to an instance of stdio_mcp_test_server.py.
     """
-    def generate(*routing_names: str) -> Path:
-        mcp_test_cfg_content = generateMcpTestConfig(*routing_names)
+    def generate(*mcp_server_names: str) -> Path:
+        mcp_test_cfg_content = generateMcpTestConfig(*mcp_server_names)
         return createMcpTestConfigFile(mcp_test_cfg_content)
     return generate

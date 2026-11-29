@@ -56,6 +56,7 @@ class McpServerManager(LoadableTools):
 
         The spec parameter is the command and arguments used to run a particular MCP server.
         """
+        self._log.info(f"McpServerManager: _get_server_params_from_spec():\n\tcommand: {spec['command']}\n\targs: {spec['args']}") # DEBUG
         return StdioServerParameters(command=spec["command"], args=spec["args"])
 
 
@@ -63,9 +64,25 @@ class McpServerManager(LoadableTools):
         """
         Launch an MCP server process in an async context.
         """
+
+        self._log.info(f"McpServerManager: _start_server(): params:\n\t{params}") # DEBUG
+        self._log.info(f"McpServerManager: _start_server(): Gather read/write streams") # DEBUG
+
         read, write = await self._stack.enter_async_context(stdio_client(params))
+
+        self._log.info(f"\tasync context read type:  {type(read).__name__}") # DEBUG
+        self._log.info(f"\tasync context write type: {type(write).__name__}") # DEBUG
+
+        self._log.info(f"McpServerManager: _start_server(): Entering async context") # DEBUG
         session = await self._stack.enter_async_context(ClientSession(read, write))
+
+        self._log.info(f"\tasync context session type: {type(session).__name__}") # DEBUG
+
+        self._log.info(f"McpServerManager: _start_server(): Initialize session") # DEBUG
         await session.initialize()
+
+        self._log.info(f"McpServerManager: _start_server(): Server started") # DEBUG
+
         return session
 
 
@@ -77,11 +94,16 @@ class McpServerManager(LoadableTools):
             self._log.warn("WARNING: mcpServers.json is empty.")
 
         for server, spec in self._mcp_configs.items():
+
+            self._log.info(f"McpServerManager: launch_servers():\n\tserver: {server}\n\tspec:   {spec}") # DEBUG
+
             params = self._get_server_params_from_spec(spec)
 
             # Start the MCP server and capture its session instance.
             try:
+                self._log.info(f"McpServerManager: launch_servers(): Starting server") # DEBUG
                 session = await self._start_server(params)
+                self._log.info(f"McpServerManager: launch_servers(): Server started") # DEBUG
             except Exception as ex:
                 self._log.error(f"ERROR: launch_servers() failed to start '{server}'\n{ex}")
                 continue

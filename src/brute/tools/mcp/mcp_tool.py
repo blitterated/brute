@@ -11,13 +11,20 @@ class McpTool(CallableTool):
 
     def __init__(
         self,
+        server_name: str,
         routing_name: str,
         schema: dict,
         session: ClientSession
     ):
+        self._server_name  = server_name
         self._routing_name = routing_name
-        self._schema = schema
-        self._session = session
+        self._schema       = schema
+        self._session      = session
+
+
+    @property
+    def server_name(self) -> str:
+        return self._server_name
 
 
     @property
@@ -37,4 +44,18 @@ class McpTool(CallableTool):
 
 
     def __copy__(self):
-        return McpTool(self._routing_name, self._schema, self._session)
+        return McpTool(
+            self._server_name,
+            self._routing_name,
+            self._schema,
+            self._session
+        )
+
+
+    def __str__(self):
+        return "\t\n".join([
+            "McpTool:",
+            f"server_name: {self.server_name}",
+            f"routing_name: {self.routing_name}",
+            f"schema: {self.schema}"
+        ])

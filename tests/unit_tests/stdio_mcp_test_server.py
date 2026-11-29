@@ -37,45 +37,33 @@ RESPONSE_TO_INITIALIZE_CALL = {
 }
 
 
-REVERSE_TOOL_SCHEMA = {
-    "name": "reverse",
-    "description": "Reverse a string.\n\nArgs:\n    aString\n",
-    "inputSchema": {
-        "type": "object",
-        "properties": {
-            "aString": {
-                "title": "aString",
-                "type": "string",
-                "description": "The target string to reverse.",
+def generate_string_op_schema(tool_name: str) -> dict:
+    return {
+        "name": tool_name,
+        "description": f"{tool_name}.\n\nArgs:\n    aString\n",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "aString": {
+                    "title": "aString",
+                    "type": "string",
+                    "description": f"The target string to {tool_name}.",
+                },
             },
+            "required": ["aString"],
         },
-        "required": ["aString"],
-    },
-}
-
-ROT13_TOOL_SCHEMA = {
-    "name": "rot13",
-    "description": "ROT13 a string.\n\nArgs:\n    aString\n",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "aString": {
-          "title": "aString",
-          "type": "string",
-          "description": "The target string to rot13."
-        }
-      },
-      "required": [
-        "aString"
-      ]
     }
-  }
 
 
+REVERSE_TOOL_NAME = "reverse"
+ROT13_TOOL_NAME   = "rot13"
+
+SERVER_NAME  = "stdio_mcp_test_server"
+TOOL_NAMES   = [REVERSE_TOOL_NAME, ROT13_TOOL_NAME]
+TOOL_SCHEMAS = dict(zip(TOOL_NAMES, map(lambda tn: generate_string_op_schema(tn), TOOL_NAMES)))
 
 
-log(f"Reverse tool schemas: {REVERSE_TOOL_SCHEMA}") # DEBUG
-log(f"ROT13 tool schemas: {ROT13_TOOL_SCHEMA}") # DEBUG
+log(f"Tool schemas: {TOOL_SCHEMAS}") # DEBUG
 
 
 def emit(payload: dict) -> None:
@@ -159,10 +147,7 @@ def main() -> None:
                 "jsonrpc": "2.0",
                 "id": request_id,
                 "result": {
-                    "tools": [
-                        REVERSE_TOOL_SCHEMA,
-                        ROT13_TOOL_SCHEMA,
-                    ],
+                    "tools": list(TOOL_SCHEMAS.values()),
                 },
             }
 
@@ -246,7 +231,6 @@ def main() -> None:
                         "content": [
                             {
                                 "type": "text",
-#                                "text": f"\n{tool_result}",
                                 "text": tool_result,
                             }
                         ],

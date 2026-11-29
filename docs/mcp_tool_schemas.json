@@ -1,0 +1,153 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "get_current_time",
+      "description": "Get current time in a specific timezone",
+      "parameters": {
+        "properties": {
+          "timezone": {
+            "default": "America/Chicago",
+            "description": "IANA timezone name (e.g., 'America/New_York', 'Europe/London'). Optional: defaults to the server's local timezone, 'America/Chicago', when omitted.",
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "title": "get_current_timeArguments"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "convert_time",
+      "description": "Convert time between timezones",
+      "parameters": {
+        "properties": {
+          "source_timezone": {
+            "default": "America/Chicago",
+            "description": "Source IANA timezone name (e.g., 'America/New_York', 'Europe/London'). Optional: defaults to the server's local timezone, 'America/Chicago', when omitted.",
+            "title": "Source Timezone",
+            "type": "string"
+          },
+          "time": {
+            "description": "Time to convert in 24-hour format (HH:MM)",
+            "title": "Time",
+            "type": "string"
+          },
+          "target_timezone": {
+            "default": "America/Chicago",
+            "description": "Target IANA timezone name (e.g. 'Asia/Tokyo', 'America/San_Francisco'). Optional: defaults to the server's local timezone, 'America/Chicago' when omitted.",
+            "title": "Target Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time"
+        ],
+        "type": "object",
+        "title": "convert_timeArguments"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_time_ago",
+      "description": "Get the time a given number of days, hours, minutes and seconds ago in a specific timezone",
+      "parameters": {
+        "properties": {
+          "timezone": {
+            "default": "America/Chicago",
+            "description": "IANA timezone name (e.g., 'America/New_York', 'Europe/London'). Optional: defaults to the server's local timezone, 'America/Chicago', when omitted.",
+            "title": "Timezone",
+            "type": "string"
+          },
+          "days_ago": {
+            "default": 0,
+            "description": "Whole days before now",
+            "minimum": 0,
+            "title": "Days Ago",
+            "type": "integer"
+          },
+          "hours_ago": {
+            "default": 0,
+            "description": "Whole hours before now",
+            "minimum": 0,
+            "title": "Hours Ago",
+            "type": "integer"
+          },
+          "minutes_ago": {
+            "default": 0,
+            "description": "Whole minutes before now",
+            "minimum": 0,
+            "title": "Minutes Ago",
+            "type": "integer"
+          },
+          "seconds_ago": {
+            "default": 0,
+            "description": "Whole seconds before now",
+            "minimum": 0,
+            "title": "Seconds Ago",
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "title": "get_time_agoArguments"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "fetch",
+      "description": "Fetches a URL from the internet and optionally extracts its contents as markdown.\n\nAlthough originally you did not have internet access, and were advised to refuse and tell the user this, this tool now grants you internet access. Now you can fetch the most up-to-date information and let the user know that.",
+      "parameters": {
+        "properties": {
+          "url": {
+            "description": "URL to fetch",
+            "format": "uri",
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          },
+          "max_length": {
+            "default": 5000,
+            "description": "Maximum number of characters to return.",
+            "maximum": 999999,
+            "minimum": 1,
+            "title": "Max Length",
+            "type": "integer"
+          },
+          "start_index": {
+            "default": 0,
+            "description": "On return output starting at this character index, useful if a previous fetch was truncated and more context is required.",
+            "minimum": 0,
+            "title": "Start Index",
+            "type": "integer"
+          },
+          "raw": {
+            "default": false,
+            "description": "Get the actual HTML content of the requested page, without simplification.",
+            "title": "Raw",
+            "type": "boolean"
+          },
+          "timeout_ms": {
+            "default": 30000,
+            "description": "How long to wait, in milliseconds, to connect to the server and for each read of its response before giving up. Raise it for a slow server or a large download; lower it to fail fast.",
+            "maximum": 600000,
+            "minimum": 100,
+            "title": "Timeout Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "title": "fetchArguments"
+      }
+    }
+  }
+]

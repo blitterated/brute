@@ -99,6 +99,22 @@ def emit_result(request_id: int, result: object) -> None:
     })
 
 
+def emit_tool_call_result(request_id: int, text: str, is_error: bool) -> None:
+    emit({
+        "jsonrpc": "2.0",
+        "id": request_id,
+        "result": {
+            "content": [
+                {
+                    "type": "text",
+                    "text": text,
+                }
+            ],
+            "isError": is_error,
+        }
+    })
+
+
 def emit_mcp_error(message: str, code: int):
     """
     Emit a JSON result reporting an error.
@@ -177,51 +193,24 @@ def main() -> None:
             arguments = params.get("arguments", {})
             aString   = arguments.get("aString")
 
-            aString = arguments.get("aString")
-
             if aString == "" or aString is None:
-                emit(
-                    {
-                        "jsonrpc": "2.0",
-                        "id": request_id,
-                        "result": {
-                            "content": [
-                                {
-                                    "type": "text",
-                                    "text": "Missing or invalid argument: aString must not be None or empty.",
-                                }
-                            ],
-                            "isError": True,
-                        },
-                    }
-                )
+                err_text: str = "Missing or invalid argument: aString must not be None or empty."
+                emit_tool_call_result(request_id, err_text, True)
                 continue
 
-            if tool_name == "reverse":
+            if tool_name == REVERSE_TOOL_NAME:
                 tool_result = aString[::-1]
                 is_error    = False
-            elif tool_name == "rot13":
+
+            elif tool_name == ROT13_TOOL_NAME:
                 tool_result = codecs.encode(aString, "rot_13")
                 is_error    = False
+
             else:
                 tool_result = f"Unknown tool: {tool_name}"
                 is_error    = True
 
-            emit(
-                {
-                    "jsonrpc": "2.0",
-                    "id": request_id,
-                    "result": {
-                        "content": [
-                            {
-                                "type": "text",
-                                "text": tool_result,
-                            }
-                        ],
-                        "isError": False,
-                    },
-                }
-            )
+            emit_tool_call_result(request_id, tool_result, is_error)
 
         else:
             emit_mcp_error(message="Method not found", code=-32601)
@@ -229,7 +218,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
-
-

@@ -156,16 +156,7 @@ def main() -> None:
         log(f"main(): {request_id =}") # DEBUG
 
         if method == "initialize":
-            initialize_result = {
-                "jsonrpc": "2.0",
-                "id": request_id,
-                "result": RESPONSE_TO_INITIALIZE_CALL,
-            }
-
-            log(f"emit_result(): initialize_result:\n{json.dumps(initialize_result, indent=2)}") # DEBUG
-
-            emit(initialize_result)
-
+            emit_result(request_id, RESPONSE_TO_INITIALIZE_CALL)
 
         elif method == "tools/list":
             tools_list_response = {

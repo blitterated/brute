@@ -159,17 +159,8 @@ def main() -> None:
             emit_result(request_id, RESPONSE_TO_INITIALIZE_CALL)
 
         elif method == "tools/list":
-            tools_list_response = {
-                "jsonrpc": "2.0",
-                "id": request_id,
-                "result": {
-                    "tools": list(TOOL_SCHEMAS.values()),
-                },
-            }
-
-            log(f"emit_result(): tools_list_response:\n{json.dumps(tools_list_response, indent=2)}") # DEBUG
-
-            emit(tools_list_response)
+            tools_list: dict = { "tools": list(TOOL_SCHEMAS.values()) }
+            emit_result(request_id, tools_list)
 
         elif method == "resources/list":
             resources_list_result = {

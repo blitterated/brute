@@ -163,23 +163,14 @@ def main() -> None:
             emit_result(request_id, tools_list)
 
         elif method == "resources/list":
-            # We're not serving any resources
+            # We're not serving any resources.
             resources_list: dict = { "resources": [] }
             emit_result(request_id, resources_list)
 
-
         elif method == "prompts/list":
-            prompts_list_result = {
-                "jsonrpc": "2.0",
-                "id": request_id,
-                "result": {
-                    "resources": [],
-                },
-            }
-
-            log(f"emit_result(): resources_list_result:\n{json.dumps(prompts_list_result, indent=2)}") # DEBUG
-
-            emit(prompts_list_result)
+            # We're not serving any resources.
+            prompts_list: dict = { "prompts": [] }
+            emit_result(request_id, prompts_list)
 
 
         elif method == "tools/call":

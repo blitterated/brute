@@ -156,7 +156,7 @@ def main() -> None:
 
 
         elif method == "notifications/initialized":
-            # Do nothing, matching the bash script.
+            # Nothing else to do except log the call.
             log(f"emit_result(): notifications/initialized called") # DEBUG
             continue
 

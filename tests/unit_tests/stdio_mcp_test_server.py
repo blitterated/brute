@@ -87,6 +87,10 @@ class StdIoMcpTestServerMeta(type):
 
 
 class StdIoMcpTestServer(metaclass=StdIoMcpTestServerMeta):
+    """
+    A simple STDIO MCP server for testing purposes.
+    """
+
 
     def __init__(self, enable_logging: bool):
         #self.meta = type(StdIoMcpTestServer)

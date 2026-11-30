@@ -171,10 +171,6 @@ def main() -> None:
 
             log(f"emit_result(): tools_list_response:\n{json.dumps(tools_list_response, indent=2)}") # DEBUG
 
-            # pydantic_core._pydantic_core.ValidationError: 1 validation error for ListToolsResult
-            # tools.0.inputSchema.type
-            #   Input should be 'object' [type=literal_error, input_value='string', input_type=str]
-            #     For further information visit https://errors.pydantic.dev/2.13/v/literal_error
             emit(tools_list_response)
 
         elif method == "resources/list":

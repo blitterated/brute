@@ -164,13 +164,11 @@ def main() -> None:
 
         elif method == "resources/list":
             # We're not serving any resources.
-            resources_list: dict = { "resources": [] }
-            emit_result(request_id, resources_list)
+            emit_result(request_id, { "resources": [] })
 
         elif method == "prompts/list":
             # We're not serving any resources.
-            prompts_list: dict = { "prompts": [] }
-            emit_result(request_id, prompts_list)
+            emit_result(request_id, { "prompts": [] })
 
 
         elif method == "tools/call":

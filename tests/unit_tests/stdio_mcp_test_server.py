@@ -114,7 +114,6 @@ class StdIoMcpTestServer(metaclass=StdIoMcpTestServerMeta):
         """
         sys.stdout.write(json.dumps(payload, separators=(",", ":")) + "\n")
         sys.stdout.flush()
-        self.log(f"emitted:\n{json.dumps(payload, indent=2)}") # DEBUG
 
 
     def emit_result(self, request_id: int, result: object) -> None:
@@ -165,7 +164,6 @@ class StdIoMcpTestServer(metaclass=StdIoMcpTestServerMeta):
 
     def extract_request_id_from_json(self, json_req) -> int:
         request_id_raw = json_req.get("id")
-        self.log(f"extract_request_id_from_json(): {request_id_raw = }") # DEBUG
         request_id = int(request_id_raw)
         return request_id
 
@@ -173,9 +171,6 @@ class StdIoMcpTestServer(metaclass=StdIoMcpTestServerMeta):
     def main(self) -> None:
         for raw_line in sys.stdin:
             line = raw_line.strip()
-
-            self.log(f"main(): STDIO line in:\n\t{json.dumps(line, indent=2)}") # DEBUG
-
             if not line:
                 continue
 
@@ -185,23 +180,17 @@ class StdIoMcpTestServer(metaclass=StdIoMcpTestServerMeta):
                 self.emit_mcp_error(message="Parse error", code=-32700)
                 continue
 
-            self.log(f"main(): Incoming JSON request type: {type(request).__name__}") # DEBUG
-            self.log(f"main(): Incoming JSON request:\n\t{request}") # DEBUG
-
             if not isinstance(request, dict):
                 self.emit_mcp_error(message="Invalid Request", code=-32600)
                 continue
 
             method = request.get("method")
-            self.log(f"main(): {method =}") # DEBUG
 
             if method == "notifications/initialized":
                 # Nothing else to do except log the call.
-                self.log(f"emit_result(): notifications/initialized called") # DEBUG
                 continue
 
             request_id: int = self.extract_request_id_from_json(request)
-            self.log(f"main(): {request_id =}") # DEBUG
 
             if method == "initialize":
                 self.emit_result(request_id, StdIoMcpTestServer.initialize_response)

@@ -36,7 +36,7 @@ RESPONSE_TO_INITIALIZE_CALL = {
         },
     },
     "serverInfo": {
-        "name": "old_stdio_mcp_test_server",
+        "name": "stdio_mcp_test_server",
         "version": "0.0.1",
     },
 }

@@ -5,216 +5,245 @@ import sys
 from brute.ansi import ansi
 
 
-#_ENABLE_LOGGING = True
-_ENABLE_LOGGING = False
-
-
-def log(msg: str) -> None:
+class StdIoMcpTestServerMeta(type):
     """
-    Basic logging to STDERR.
+    Metaclass for StdIoMcpTestServer.
 
-    Logging to STDOUT would corrupt the communication between the STDIO MCP server and client.
+    It contains the poor man's version of static properties for StdIoMcpTestServer.
     """
-    if _ENABLE_LOGGING:
-        sys.stderr.write(f"{ansi.fg.bright.yellow}[STDIO_TEST_MCP]: {msg}{ansi.reset}\n")
-        sys.stderr.flush()
 
 
-RESPONSE_TO_INITIALIZE_CALL = {
-    "protocolVersion": "2024-11-05",
-    "capabilities": {
-        "experimental": {},
-        "prompts": {
-            "listChanged": False,
-        },
-        "resources": {
-            "subscribe": False,
-            "listChanged": False,
-        },
-        "tools": {
-            "listChanged": False,
-        },
-    },
-    "serverInfo": {
-        "name": "stdio_mcp_test_server",
-        "version": "0.0.1",
-    },
-}
+    @property
+    def server_name(self) -> str:
+        return "stdio_mcp_test_server"
 
 
-def generate_string_op_schema(tool_name: str) -> dict:
-    """
-    Generate a tool schema from a template.
+    @property
+    def reverse_tool_name(self) -> str:
+        return "reverse"
 
-    This only generates a valid tool schema for a tool that ingests and returns a string,
-    """
-    return {
-        "name": tool_name,
-        "description": f"{tool_name}.\n\nArgs:\n    aString\n",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "aString": {
-                    "title": "aString",
-                    "type": "string",
-                    "description": f"The target string to {tool_name}.",
+
+    @property
+    def rot13_tool_name(self) -> str:
+        return "rot13"
+
+
+    @property
+    def tool_names(self):
+        return [self.reverse_tool_name, self.rot13_tool_name]
+
+
+    @property
+    def tool_schemas(self):
+        map_fn = map(lambda tn: self.generate_string_op_schema(tn), self.tool_names)
+        return dict(zip(self.tool_names, map_fn))
+
+
+    @property
+    def initialize_response(self) -> dict:
+        return {
+            "protocolVersion": "2024-11-05",
+            "capabilities": {
+                "experimental": {},
+                "prompts": {
+                    "listChanged": False,
+                },
+                "resources": {
+                    "subscribe": False,
+                    "listChanged": False,
+                },
+                "tools": {
+                    "listChanged": False,
                 },
             },
-            "required": ["aString"],
-        },
-    }
-
-
-REVERSE_TOOL_NAME = "reverse"
-ROT13_TOOL_NAME   = "rot13"
-
-SERVER_NAME  = "stdio_mcp_test_server"
-TOOL_NAMES   = [REVERSE_TOOL_NAME, ROT13_TOOL_NAME]
-TOOL_SCHEMAS = dict(zip(TOOL_NAMES, map(lambda tn: generate_string_op_schema(tn), TOOL_NAMES)))
-
-
-log(f"Tool schemas: {TOOL_SCHEMAS}") # DEBUG
-
-
-def emit(payload: dict) -> None:
-    """
-    Print one JSON object per line and flush immediately.
-    """
-    sys.stdout.write(json.dumps(payload, separators=(",", ":")) + "\n")
-    sys.stdout.flush()
-    log(f"emitted:\n{json.dumps(payload, indent=2)}") # DEBUG
-
-
-def emit_result(request_id: int, result: object) -> None:
-    """
-    Emit a result for a request using boilerplate JSON.
-    """
-    if not isinstance(result, str) and not isinstance(result, dict):
-        raise ValueError(f"result must be of type str or dict. {type(result)} was received.")
-
-    emit({
-       "jsonrpc": "2.0",
-       "id": request_id,
-       "result": result,
-    })
-
-
-def emit_tool_call_result(request_id: int, text: str, is_error: bool) -> None:
-    emit({
-        "jsonrpc": "2.0",
-        "id": request_id,
-        "result": {
-            "content": [
-                {
-                    "type": "text",
-                    "text": text,
-                }
-            ],
-            "isError": is_error,
-        }
-    })
-
-
-def emit_mcp_error(message: str, code: int):
-    """
-    Emit a JSON result reporting an error.
-    """
-    emit(
-        {
-            "jsonrpc": "2.0",
-            "id": None,
-            "error": {
-                "code": code,
-                "message": message,
+            "serverInfo": {
+                "name": "stdio_mcp_test_server",
+                "version": "0.0.1",
             },
         }
-    )
 
 
-def extract_request_id_from_json(json_req) -> int:
-    request_id_raw = json_req.get("id")
-    log(f"extract_request_id_from_json(): {request_id_raw = }") # DEBUG
-    request_id = int(request_id_raw)
-    return request_id
+    def generate_string_op_schema(self, tool_name: str) -> dict:
+        """
+        Generate a tool schema from a template.
+
+        This only generates a valid tool schema for a tool that ingests and returns a string,
+        """
+        return {
+            "name": tool_name,
+            "description": f"{tool_name}.\n\nArgs:\n    aString\n",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "aString": {
+                        "title": "aString",
+                        "type": "string",
+                        "description": f"The target string to {tool_name}.",
+                    },
+                },
+                "required": ["aString"],
+            },
+        }
 
 
-def main() -> None:
-    for raw_line in sys.stdin:
-        line = raw_line.strip()
+class StdIoMcpTestServer(metaclass=StdIoMcpTestServerMeta):
 
-        log(f"main(): STDIO line in:\n\t{json.dumps(line, indent=2)}") # DEBUG
-
-        if not line:
-            continue
-
-        try:
-            request = json.loads(line)
-        except json.JSONDecodeError:
-            emit_mcp_error(message="Parse error", code=-32700)
-            continue
-
-        log(f"main(): Incoming JSON request type: {type(request).__name__}") # DEBUG
-        log(f"main(): Incoming JSON request:\n\t{request}") # DEBUG
-
-        if not isinstance(request, dict):
-            emit_mcp_error(message="Invalid Request", code=-32600)
-            continue
-
-        method = request.get("method")
-        log(f"main(): {method =}") # DEBUG
-
-        if method == "notifications/initialized":
-            # Nothing else to do except log the call.
-            log(f"emit_result(): notifications/initialized called") # DEBUG
-            continue
-
-        request_id: int = extract_request_id_from_json(request)
-        log(f"main(): {request_id =}") # DEBUG
-
-        if method == "initialize":
-            emit_result(request_id, RESPONSE_TO_INITIALIZE_CALL)
-
-        elif method == "tools/list":
-            tools_list: dict = { "tools": list(TOOL_SCHEMAS.values()) }
-            emit_result(request_id, tools_list)
-
-        elif method == "resources/list":
-            # We're not serving any resources.
-            emit_result(request_id, { "resources": [] })
-
-        elif method == "prompts/list":
-            # We're not serving any resources.
-            emit_result(request_id, { "prompts": [] })
+    def __init__(self, enable_logging: bool):
+        #self.meta = type(StdIoMcpTestServer)
+        self.logging_enabled = enable_logging
 
 
-        elif method == "tools/call":
-            params    = request.get("params", {})
-            tool_name = params.get("name", {})
-            arguments = params.get("arguments", {})
-            aString   = arguments.get("aString")
+    def log(self, msg: str) -> None:
+        """
+        Basic logging to STDERR.
 
-            if aString == "" or aString is None:
-                err_text: str = "Missing or invalid argument: aString must not be None or empty."
-                emit_tool_call_result(request_id, err_text, True)
+        Logging to STDOUT would corrupt the communication between the STDIO MCP server and client.
+        """
+        if self.logging_enabled:
+            sys.stderr.write(f"{ansi.fg.bright.yellow}[STDIO_TEST_MCP]: {msg}{ansi.reset}\n")
+            sys.stderr.flush()
+
+
+    def emit(self, payload: dict) -> None:
+        """
+        Print one JSON object per line and flush immediately.
+        """
+        sys.stdout.write(json.dumps(payload, separators=(",", ":")) + "\n")
+        sys.stdout.flush()
+        self.log(f"emitted:\n{json.dumps(payload, indent=2)}") # DEBUG
+
+
+    def emit_result(self, request_id: int, result: object) -> None:
+        """
+        Emit a result for a request using boilerplate JSON.
+        """
+        if not isinstance(result, str) and not isinstance(result, dict):
+            raise ValueError(f"result must be of type str or dict. {type(result)} was received.")
+
+        self.emit({
+           "jsonrpc": "2.0",
+           "id": request_id,
+           "result": result,
+        })
+
+
+    def emit_tool_call_result(self, request_id: int, text: str, is_error: bool) -> None:
+        self.emit({
+            "jsonrpc": "2.0",
+            "id": request_id,
+            "result": {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": text,
+                    }
+                ],
+                "isError": is_error,
+            }
+        })
+
+
+    def emit_mcp_error(self, message: str, code: int):
+        """
+        Emit a JSON result reporting an error.
+        """
+        self.emit(
+            {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {
+                    "code": code,
+                    "message": message,
+                },
+            }
+        )
+
+
+    def extract_request_id_from_json(self, json_req) -> int:
+        request_id_raw = json_req.get("id")
+        self.log(f"extract_request_id_from_json(): {request_id_raw = }") # DEBUG
+        request_id = int(request_id_raw)
+        return request_id
+
+
+    def main(self) -> None:
+        for raw_line in sys.stdin:
+            line = raw_line.strip()
+
+            self.log(f"main(): STDIO line in:\n\t{json.dumps(line, indent=2)}") # DEBUG
+
+            if not line:
                 continue
 
-            if tool_name == REVERSE_TOOL_NAME:
-                tool_result = aString[::-1]
-                is_error    = False
+            try:
+                request = json.loads(line)
+            except json.JSONDecodeError:
+                self.emit_mcp_error(message="Parse error", code=-32700)
+                continue
 
-            elif tool_name == ROT13_TOOL_NAME:
-                tool_result = codecs.encode(aString, "rot_13")
-                is_error    = False
+            self.log(f"main(): Incoming JSON request type: {type(request).__name__}") # DEBUG
+            self.log(f"main(): Incoming JSON request:\n\t{request}") # DEBUG
+
+            if not isinstance(request, dict):
+                self.emit_mcp_error(message="Invalid Request", code=-32600)
+                continue
+
+            method = request.get("method")
+            self.log(f"main(): {method =}") # DEBUG
+
+            if method == "notifications/initialized":
+                # Nothing else to do except log the call.
+                self.log(f"emit_result(): notifications/initialized called") # DEBUG
+                continue
+
+            request_id: int = self.extract_request_id_from_json(request)
+            self.log(f"main(): {request_id =}") # DEBUG
+
+            if method == "initialize":
+                self.emit_result(request_id, StdIoMcpTestServer.initialize_response)
+
+            elif method == "tools/list":
+                tools_list: dict = { "tools": list(StdIoMcpTestServer.tool_schemas.values()) }
+                self.emit_result(request_id, tools_list)
+
+            elif method == "resources/list":
+                # We're not serving any resources.
+                self.emit_result(request_id, { "resources": [] })
+
+            elif method == "prompts/list":
+                # We're not serving any resources.
+                self.emit_result(request_id, { "prompts": [] })
+
+
+            elif method == "tools/call":
+                params    = request.get("params", {})
+                tool_name = params.get("name", {})
+                arguments = params.get("arguments", {})
+                aString   = arguments.get("aString")
+
+                if aString == "" or aString is None:
+                    err_text: str = "Missing or invalid argument: aString must not be None or empty."
+                    self.emit_tool_call_result(request_id, err_text, True)
+                    continue
+
+                if tool_name == StdIoMcpTestServer.reverse_tool_name:
+                    tool_result = aString[::-1]
+                    is_error    = False
+
+                elif tool_name == StdIoMcpTestServer.rot13_tool_name:
+                    tool_result = codecs.encode(aString, "rot_13")
+                    is_error    = False
+
+                else:
+                    tool_result = f"Unknown tool: {tool_name}"
+                    is_error    = True
+
+                self.emit_tool_call_result(request_id, tool_result, is_error)
 
             else:
-                tool_result = f"Unknown tool: {tool_name}"
-                is_error    = True
-
-            emit_tool_call_result(request_id, tool_result, is_error)
-
-        else:
-            emit_mcp_error(message="Method not found", code=-32601)
+                self.emit_mcp_error(message="Method not found", code=-32601)
 
 
 if __name__ == "__main__":
-    main()
+    enable_logging: bool = False
+    StdIoMcpTestServer(enable_logging).main()

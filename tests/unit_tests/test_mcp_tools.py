@@ -11,9 +11,7 @@ from brute.logging import StdErrLogger
 from brute.tools import ToolManager
 from brute.tools.mcp import McpServerManager
 
-from .stdio_mcp_test_server import SERVER_NAME as mcp_server_name
-from .stdio_mcp_test_server import REVERSE_TOOL_NAME
-from .stdio_mcp_test_server import ROT13_TOOL_NAME
+from .stdio_mcp_test_server import StdIoMcpTestServer
 
 
 mcp_server_name = "reverse"
@@ -34,7 +32,7 @@ async def test_mcp_stack(generateMcpTestConfigFile, std_err_logger):
         tool_mgr.load_tools(mcp_mgr)
 
         # Act
-        found_mcp_tool_response = await tool_mgr.call(REVERSE_TOOL_NAME, tool_arguments)
+        found_mcp_tool_response = await tool_mgr.call(StdIoMcpTestServer.reverse_tool_name, tool_arguments)
 
         # Assert
         assert found_mcp_tool_response == expected_mcp_tool_response
@@ -55,9 +53,9 @@ async def test_mcp_stack_multiple_calls(generateMcpTestConfigFile, std_err_logge
         tool_mgr.load_tools(mcp_mgr)
 
         # Act
-        found_reverse_response = await tool_mgr.call(REVERSE_TOOL_NAME, reverse_tool_arguments)
+        found_reverse_response = await tool_mgr.call(StdIoMcpTestServer.reverse_tool_name, reverse_tool_arguments)
         rot13_tool_arguments   = { "aString": found_reverse_response }
-        found_rot13_response   = await tool_mgr.call(ROT13_TOOL_NAME, rot13_tool_arguments)
+        found_rot13_response   = await tool_mgr.call(StdIoMcpTestServer.rot13_tool_name, rot13_tool_arguments)
 
         std_err_logger.warn(f"\ntest_mcp_stack_multiple_calls(): found_reverse_response: {found_reverse_response}")
         std_err_logger.warn(f"test_mcp_stack_multiple_calls(): found_rot13_response:   {found_rot13_response}")
@@ -71,7 +69,7 @@ async def test_mcp_stack_multiple_calls(generateMcpTestConfigFile, std_err_logge
 async def test_tools_property(generateMcpTestConfigFile, std_err_logger):
     async with AsyncExitStack() as stack:
         # Arrange
-        expected_mcp_tools = [REVERSE_TOOL_NAME, ROT13_TOOL_NAME]
+        expected_mcp_tools = [StdIoMcpTestServer.reverse_tool_name, StdIoMcpTestServer.rot13_tool_name]
         mcp_mgr = McpServerManager(stack, generateMcpTestConfigFile(mcp_server_name), std_err_logger)
         await mcp_mgr.launch_servers()
 

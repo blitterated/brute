@@ -140,6 +140,11 @@ def main() -> None:
         method = request.get("method")
         log(f"main(): {method =}") # DEBUG
 
+        if method == "notifications/initialized":
+            # Nothing else to do except log the call.
+            log(f"emit_result(): notifications/initialized called") # DEBUG
+            continue
+
         request_id = request.get("id")
         log(f"main(): {request_id =}") # DEBUG
 
@@ -154,11 +159,6 @@ def main() -> None:
 
             emit(initialize_result)
 
-
-        elif method == "notifications/initialized":
-            # Nothing else to do except log the call.
-            log(f"emit_result(): notifications/initialized called") # DEBUG
-            continue
 
         elif method == "tools/list":
             tools_list_response = {

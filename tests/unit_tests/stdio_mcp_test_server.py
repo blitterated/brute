@@ -115,6 +115,13 @@ def emit_mcp_error(message: str, code: int):
     )
 
 
+def extract_request_id_from_json(json_req) -> int:
+    request_id_raw = json_req.get("id")
+    log(f"extract_request_id_from_json(): {request_id_raw = }") # DEBUG
+    request_id = int(request_id_raw)
+    return request_id
+
+
 def main() -> None:
     for raw_line in sys.stdin:
         line = raw_line.strip()
@@ -145,7 +152,7 @@ def main() -> None:
             log(f"emit_result(): notifications/initialized called") # DEBUG
             continue
 
-        request_id = request.get("id")
+        request_id: int = extract_request_id_from_json(request)
         log(f"main(): {request_id =}") # DEBUG
 
         if method == "initialize":

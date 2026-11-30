@@ -227,7 +227,7 @@ async def test_load_tools_with_mcp(
             "mcpServers": {
                 "time":    { "command": "uvx", "args": [ "mcp-server-time"    ] },
                 "fetch":   { "command": "uvx", "args": [ "mcp-server-fetch"   ] },
-                "weather": { "command": "uvx", "args": [ "mcp_weather_server" ] },
+                "hashlib": { "command": "uvx", "args": [ "mcp-hashlib" ] },
             }
         })
 

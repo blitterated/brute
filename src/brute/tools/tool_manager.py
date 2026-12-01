@@ -15,10 +15,16 @@ class ToolManager:
 
 
     def list_tools(self) -> list[str]:
+        """
+        Returns a list of names of tools managed by ToolManager.
+        """
         return sorted(list(self._tools.keys()))
 
 
     def add_tool(self, tool: CallableTool) -> None:
+        """
+        Adds a tool to ToolManager's collection of managed tools.
+        """
         if tool.routing_name in self._tools:
             raise Exception(f"'{tool.routing_name}' already exists in ToolManager's collection. Remove it first.")
 
@@ -26,11 +32,17 @@ class ToolManager:
 
 
     def load_tools(self, loadable: LoadableTools) -> None:
+        """
+        Load all tools provided by a LoadableTools implementation.
+        """
         for tool in loadable.tools:
             self.add_tool(tool)
 
 
     def remove_tool(self, tool: CallableTool) -> bool:
+        """
+        Removes a tool from ToolManager's collection of managed tools.
+        """
         tool_found = False
 
         if tool.routing_name in self._tools:
@@ -42,21 +54,33 @@ class ToolManager:
 
     @property
     def schemas(self) -> list[dict]:
+        """
+        Returns a list of schemas of all tools managed by ToolManager.
+        """
         return [tool.schema for _, tool in self._tools.items()]
 
 
     @property
     def builtin_tools(self) -> dict[str, CallableTool]:
+        """
+        Returns a dictionary of all BuiltinTools managed by ToolManager.
+        """
         return {k: v for k, v in self._tools.items() if isinstance(v, BuiltinTool)}
 
 
     @property
     def mcp_tools(self) -> dict[str, CallableTool]:
+        """
+        Returns a dictionary of all McpTools managed by ToolManager.
+        """
         return {k: v for k, v in self._tools.items() if isinstance(v, McpTool)}
 
 
     async def call(self, name: str, args: dict) -> str:
-        """Call a CallableTool in the ToolManager's collection."""
+        """
+        Call a CallableTool in the ToolManager's collection.
+        """
+
         self._log.info(f"Tool Call Request:\n\t{name}({args}")
 
         # TODO: Why do we bail if the tool doesn't exist, but return an error string for any other error?

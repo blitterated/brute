@@ -81,7 +81,7 @@ class ToolManager:
         Call a CallableTool in the ToolManager's collection.
         """
 
-        self._log.info(f"Tool Call Request:\n\t{name}({args}")
+        self._log.info(f"ToolManager.call(): Tool Call Request:\n\tName: {name}\n\tArgs: {args}")
 
         # TODO: Why do we bail if the tool doesn't exist, but return an error string for any other error?
         #

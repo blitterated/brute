@@ -53,7 +53,7 @@ async def run_agent_loop(
                 tool_call.function.arguments
             )
 
-            LOG.info(f"Tool Call Result:\n{result}\n")
+            LOG.info(f"brute: Tool Call Result:\n\t{result}\n")
 
             messages.append({
                 "role": "tool",

@@ -215,7 +215,6 @@ def test_load_tools(
 
 @pytest.mark.asyncio
 async def test_load_tools_with_mcp(
-#        logger_mock: LoggerMock,
         stderr_logger: StdErrLogger,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
@@ -225,11 +224,16 @@ async def test_load_tools_with_mcp(
         # Arrange
         test_mcp_cfg = createMcpTestConfigFile({
             "mcpServers": {
-                "time":    { "command": "uvx", "args": [ "mcp-server-time"    ] },
-                "fetch":   { "command": "uvx", "args": [ "mcp-server-fetch"   ] },
-                "hashlib": { "command": "uvx", "args": [ "mcp-hashlib" ] },
+                "time":      { "command": "uvx", "args": [ "mcp-server-time"    ] },
+                "fetch":     { "command": "uvx", "args": [ "mcp-server-fetch"   ] },
+                "testbench": { "command": "uvx", "args": [ "mcp-testbench", "serve" ] },
             }
         })
+
+        # TODO: use these in assertions below
+        expected_time_tools      = ['get_current_time', 'convert_time', 'get_time_ago']
+        expected_fetch_tools     = ['fetch']
+        expected_testbench_tools = ['lint_definition', 'diff_definitions', 'validate_snapshot']
 
         tool_mgr = ToolManager(stderr_logger)
 
@@ -243,7 +247,7 @@ async def test_load_tools_with_mcp(
         found_tools: list[str] = tool_mgr.list_tools()
 
         # Assert
-        for mcp in ["get_current_time", "convert_time", "get_time_ago", "fetch"]:
+        for mcp in expected_time_tools + expected_fetch_tools + expected_testbench_tools:
             assert mcp in found_tools
 
 

@@ -230,7 +230,6 @@ async def test_load_tools_with_mcp(
             }
         })
 
-        # TODO: use these in assertions below
         expected_time_tools      = ['get_current_time', 'convert_time', 'get_time_ago']
         expected_fetch_tools     = ['fetch']
         expected_testbench_tools = ['lint_definition', 'diff_definitions', 'validate_snapshot']

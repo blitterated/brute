@@ -1,0 +1,455 @@
+mcp-testbench
+
+================================================================================
+Messages Sent:
+================================================================================
+
+initialize:
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {},
+    "clientInfo": {
+      "name": "smoke-test",
+      "version": "1.0"
+    }
+  }
+}
+
+--------------------------------------------------------------------------------
+
+notifications/initialized:
+
+{
+  "jsonrpc": "2.0",
+  "method": "notifications/initialized"
+}
+
+--------------------------------------------------------------------------------
+
+tools/list:
+
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/list"
+}
+
+================================================================================
+Messages Received:
+================================================================================
+
+initialize:
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {
+      "tools": {}
+    },
+    "serverInfo": {
+      "name": "mcp-testbench",
+      "version": "0.4.0"
+    },
+    "instructions": "mcp-testbench is an MCP server testing toolkit exposed as MCP tools. The safe tools (lint_definition, diff_definitions, validate_snapshot) analyze MCP server definitions and snapshots passed as JSON arguments and never execute code; called with no arguments they analyze bundled example definitions. The live tools (inspect_server, lint_server, check_server) are only registered when the server is started with --allow-live: they launch a user-supplied server command on this machine or connect to a user-supplied URL, so enable them only where that execution is intended."
+  }
+}
+
+--------------------------------------------------------------------------------
+
+tools/list:
+
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "tools": [
+      {
+        "name": "lint_definition",
+        "description": "Lint an MCP server definition for quality and safety problems: missing or too-short tool descriptions, tool-poisoning and instruction-injection phrases, untyped or unbounded string parameters, credential parameters without a format hint, and missing output schemas, across tools, prompts and resources. Call this before publishing or registering an MCP server, when reviewing a server definition or snapshot JSON you already have, or when an MCP server's tools are being chosen badly by agents. Pass the definition object; with no arguments it lints a bundled example definition and returns its findings.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "definition": {
+              "type": "object",
+              "description": "An MCP server definition or mcp-testbench snapshot: an object with tools, prompts and resources arrays, as returned by tools/list, prompts/list and resources/list or stored in a snapshot file.",
+              "properties": {
+                "tools": {
+                  "type": "array",
+                  "description": "Tool definitions, each with name, description, inputSchema and outputSchema.",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "prompts": {
+                  "type": "array",
+                  "description": "Prompt definitions, each with name, description and arguments.",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "resources": {
+                  "type": "array",
+                  "description": "Resource definitions, each with uri, name, description and mimeType.",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "serverInfo": {
+                  "type": "object",
+                  "description": "The server's name and version, as reported at initialize time.",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "version": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "protocolVersion": {
+                  "type": "string",
+                  "maxLength": 32,
+                  "description": "The MCP protocol version the definition was captured from."
+                },
+                "format": {
+                  "type": "integer",
+                  "description": "Snapshot format version (1 for mcp-testbench snapshots)."
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "findings": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "rule": {
+                    "type": "string"
+                  },
+                  "severity": {
+                    "type": "string"
+                  },
+                  "surface": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "rule",
+                  "severity",
+                  "surface",
+                  "name",
+                  "message"
+                ]
+              }
+            },
+            "finding_count": {
+              "type": "integer"
+            },
+            "error_count": {
+              "type": "integer"
+            },
+            "warning_count": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "findings",
+            "finding_count",
+            "error_count",
+            "warning_count"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "diff_definitions",
+        "description": "Compare two MCP server definitions or snapshots and classify every schema change as breaking, non-breaking, routing or cosmetic, using direction-aware rules for input and output schemas (removed tools, new required parameters, narrowed types are breaking; description changes are routing). Call this when an MCP server changes version and you need to know whether existing callers and agent workflows will break. Pass the old and new definition objects; with no arguments it diffs a bundled example old/new pair.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "old": {
+              "type": "object",
+              "description": "An MCP server definition or mcp-testbench snapshot: an object with tools, prompts and resources arrays, as returned by tools/list, prompts/list and resources/list or stored in a snapshot file.",
+              "properties": {
+                "tools": {
+                  "type": "array",
+                  "description": "Tool definitions, each with name, description, inputSchema and outputSchema.",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "prompts": {
+                  "type": "array",
+                  "description": "Prompt definitions, each with name, description and arguments.",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "resources": {
+                  "type": "array",
+                  "description": "Resource definitions, each with uri, name, description and mimeType.",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "serverInfo": {
+                  "type": "object",
+                  "description": "The server's name and version, as reported at initialize time.",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "version": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "protocolVersion": {
+                  "type": "string",
+                  "maxLength": 32,
+                  "description": "The MCP protocol version the definition was captured from."
+                },
+                "format": {
+                  "type": "integer",
+                  "description": "Snapshot format version (1 for mcp-testbench snapshots)."
+                }
+              },
+              "additionalProperties": true
+            },
+            "new": {
+              "type": "object",
+              "description": "An MCP server definition or mcp-testbench snapshot: an object with tools, prompts and resources arrays, as returned by tools/list, prompts/list and resources/list or stored in a snapshot file.",
+              "properties": {
+                "tools": {
+                  "type": "array",
+                  "description": "Tool definitions, each with name, description, inputSchema and outputSchema.",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "prompts": {
+                  "type": "array",
+                  "description": "Prompt definitions, each with name, description and arguments.",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "resources": {
+                  "type": "array",
+                  "description": "Resource definitions, each with uri, name, description and mimeType.",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "serverInfo": {
+                  "type": "object",
+                  "description": "The server's name and version, as reported at initialize time.",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "version": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "protocolVersion": {
+                  "type": "string",
+                  "maxLength": 32,
+                  "description": "The MCP protocol version the definition was captured from."
+                },
+                "format": {
+                  "type": "integer",
+                  "description": "Snapshot format version (1 for mcp-testbench snapshots)."
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "changes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "severity": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "subject": {
+                    "type": "string"
+                  },
+                  "detail": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "severity",
+                  "kind",
+                  "subject",
+                  "detail"
+                ]
+              }
+            },
+            "change_count": {
+              "type": "integer"
+            },
+            "breaking_count": {
+              "type": "integer"
+            },
+            "has_breaking": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "changes",
+            "change_count",
+            "breaking_count",
+            "has_breaking"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "validate_snapshot",
+        "description": "Check that an MCP server definition or mcp-testbench snapshot is structurally valid: the root must be an object, tools, prompts and resources must be arrays of objects, every tool needs a name and an inputSchema object, every resource needs a uri. Call this before feeding a definition or snapshot to lint, diff or CI tooling, or when a snapshot file was written by hand or produced by another tool. Pass the definition object; with no arguments it validates the bundled example definition.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "definition": {
+              "type": "object",
+              "description": "An MCP server definition or mcp-testbench snapshot: an object with tools, prompts and resources arrays, as returned by tools/list, prompts/list and resources/list or stored in a snapshot file.",
+              "properties": {
+                "tools": {
+                  "type": "array",
+                  "description": "Tool definitions, each with name, description, inputSchema and outputSchema.",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "prompts": {
+                  "type": "array",
+                  "description": "Prompt definitions, each with name, description and arguments.",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "resources": {
+                  "type": "array",
+                  "description": "Resource definitions, each with uri, name, description and mimeType.",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "serverInfo": {
+                  "type": "object",
+                  "description": "The server's name and version, as reported at initialize time.",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "version": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "protocolVersion": {
+                  "type": "string",
+                  "maxLength": 32,
+                  "description": "The MCP protocol version the definition was captured from."
+                },
+                "format": {
+                  "type": "integer",
+                  "description": "Snapshot format version (1 for mcp-testbench snapshots)."
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "valid": {
+              "type": "boolean"
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "valid",
+            "errors",
+            "warnings"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      }
+    ]
+  }
+}
+
+================================================================================
+Test Result:
+================================================================================
+
+✅ PASS: Server handled initialization and tools/list correctly.

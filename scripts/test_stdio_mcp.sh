@@ -21,6 +21,7 @@ MESSAGES=(
 # Pipe messages into the server and capture output
 #OUTPUT=$(printf '%s\n' "${MESSAGES[@]}" | uvx "${UVX_MCP_CMD[@]}")
 OUTPUT=$(printf '%s\n' "${MESSAGES[@]}" | uvx "${UVX_MCP_CMD[@]}" 2>/dev/null)
+echo -e "\nOUTPUT: ${OUTPUT}\n"
 
 # Separate responses into an array.
 #IFS=$'\n' read -r -a RESPONSES <<< "${OUTPUT}" # <==  < Bash 4.x
@@ -51,7 +52,6 @@ done
 
 # Pretty print the JSONRPC messages that were received.
 # Using multiple echo statements preserves jq's code highlights.
-#echo -e "\nOUTPUT: ${OUTPUT}\n"
 echo -e "\n${SECTION_DIV}\nMessages Received:\n${SECTION_DIV}"
 echo -e "\ninitialize:\n"; echo "${INIT_RESP}" | jq '.'
 echo -e "\n${MESSAGE_DIV}"

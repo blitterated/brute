@@ -10,7 +10,7 @@
     },
     "hashlib": {
       "command": "uvx",
-      "args": [ "mcp-hashlib" ]
+      "args": [ "mcp-testbench", "serve" ]
     }
   }
 }

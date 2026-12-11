@@ -12,25 +12,41 @@ UVX_MCP_CMD=("mcp-server-time")
 #UVX_MCP_CMD=("mcp-server-fetch")
 #UVX_MCP_CMD=("mcp-testbench" "serve")
 
-#MESSAGES=(
-#  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"smoke-test","version":"1.0"}}}'
-#  '{"jsonrpc":"2.0","method":"notifications/initialized"}'
-#  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
-#)
-
-MESSAGES=('{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"smoke-test","version":"1.0"}}}' '{"jsonrpc":"2.0","method":"notifications/initialized"}' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}')
+MESSAGES=(
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"smoke-test","version":"1.0"}}}'
+  '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+)
 
 # Pipe messages into the server and capture output
 #OUTPUT=$(printf '%s\n' "${MESSAGES[@]}" | uvx "${UVX_MCP_CMD[@]}")
 OUTPUT=$(printf '%s\n' "${MESSAGES[@]}" | uvx "${UVX_MCP_CMD[@]}" 2>/dev/null)
 
-# Validate that we got responses for the requests (IDs 1 and 2)
-INIT_RESP=$(echo "$OUTPUT" | grep -o '"id":[[:space:]]*1.*' | head -1)
-LIST_RESP=$(echo "$OUTPUT" | grep -o '"id":[[:space:]]*2.*' | head -1)
+# Separate responses into an array.
+#IFS=$'\n' read -r -a RESPONSES <<< "${OUTPUT}" # <==  < Bash 4.x
+mapfile -t RESPONSES <<< "${OUTPUT}"            # <== >= Bash 4.x
 
-echo -e "\nOUTPUT: ${OUTPUT}\n"
-echo -e "\nINIT_RESP: ${INIT_RESP}\n"
-echo -e "\nLIST_RESP: ${LIST_RESP}\n"
+# Using variables to make response types obvious.
+INIT_RESP="${RESPONSES[0]}"
+LIST_RESP="${RESPONSES[1]}"
+
+SECTION_DIV=$(printf "%80s" ' ' | tr ' ' '=')
+
+# Pretty print the JSONRPC messages that were sent.
+#echo -e "\nMESSAGES:\n${MESSAGES[*]}\n"
+echo -e "\n${SECTION_DIV}\nMessages Sent:\n${SECTION_DIV}"
+for msg in "${MESSAGES[@]}"; do
+  method=$(echo "${msg}" | jq '.method')
+  echo -e "\n${method//\"/}:"
+  echo "${msg}" | jq '.'
+done
+
+# Pretty print the JSONRPC messages that were received.
+# Using multiple echo statements preserves jq's code highlights.
+#echo -e "\nOUTPUT: ${OUTPUT}\n"
+echo -e "\n${SECTION_DIV}\nMessages Received:\n${SECTION_DIV}"
+echo -e "\ninitialize:"; echo "${INIT_RESP}" | jq '.'; echo
+echo -e "\ntools/list:"; echo "${LIST_RESP}" | jq '.'; echo
 
 if [[ -n "$INIT_RESP" && -n "$LIST_RESP" ]]; then
   echo "✅ PASS: Server handled initialization and tools/list correctly."

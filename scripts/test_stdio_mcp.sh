@@ -8,9 +8,9 @@ set -euo pipefail
 #UVX_MCP_CMD=("shadowhash")             # <-- Returns encrypted results for "initialize" call
 #UVX_MCP_CMD=("echo-mcp-server-for-testing")    # <-- Fails with error about using v1 of FastMCP API.
 
-#UVX_MCP_CMD=("mcp-server-time")
+UVX_MCP_CMD=("mcp-server-time")
 #UVX_MCP_CMD=("mcp-server-fetch")
-UVX_MCP_CMD=("mcp-testbench" "serve")
+#UVX_MCP_CMD=("mcp-testbench" "serve")
 
 MESSAGES=(
   '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"smoke-test","version":"1.0"}}}'
@@ -27,8 +27,9 @@ OUTPUT=$(printf '%s\n' "${MESSAGES[@]}" | uvx "${UVX_MCP_CMD[@]}" 2>/dev/null)
 mapfile -t RESPONSES <<< "${OUTPUT}"            # <== >= Bash 4.x
 
 # Using variables to make response types obvious.
-INIT_RESP="${RESPONSES[0]}"
-LIST_RESP="${RESPONSES[1]}"
+# `:=` sets a default value of `<empty-string>`.
+INIT_RESP="${RESPONSES[0]:=}"
+LIST_RESP="${RESPONSES[1]:=}"
 
 SECTION_DIV=$(printf "%80s" ' ' | tr ' ' '=')
 MESSAGE_DIV=$(printf "%80s" ' ' | tr ' ' '-')

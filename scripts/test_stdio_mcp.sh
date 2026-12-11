@@ -2,10 +2,10 @@
 
 set -euo pipefail
 
-#UVX_MCP_CMD=("mcp-hashlib")            # <-- Returns nothing for "tools/list" call.
-#UVX_MCP_CMD=("hashing-mcp-server")     # <-- Fails with error about using v1 of FastMCP API.
-#UVX_MCP_CMD=("mcp-cryptography")       # <-- Returns nothing for "tools/list" call.
-#UVX_MCP_CMD=("shadowhash")             # <-- Returns encrypted results for "initialize" call
+#UVX_MCP_CMD=("mcp-hashlib")                    # <-- Returns nothing for "tools/list" call.
+#UVX_MCP_CMD=("hashing-mcp-server")             # <-- Fails with error about using v1 of FastMCP API.
+#UVX_MCP_CMD=("mcp-cryptography")               # <-- Returns nothing for "tools/list" call.
+#UVX_MCP_CMD=("shadowhash")                     # <-- Returns encrypted results for "initialize" call
 #UVX_MCP_CMD=("echo-mcp-server-for-testing")    # <-- Fails with error about using v1 of FastMCP API.
 
 UVX_MCP_CMD=("mcp-server-time")

@@ -16,3 +16,12 @@ This is a simple agent harness.
     * run bash commands
 * STDIO MCP tools
 * Speaks `gopass` for secret management
+
+
+## Run brute
+
+Get brutal by running the following in the project's root directory:
+
+```sh
+uv run brute
+```

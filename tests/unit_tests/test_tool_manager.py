@@ -441,9 +441,6 @@ async def test_call(
         assert tool_mock.found_args == [tool_args]
 
 
-# Return error message instead of throwing exception call() requests a missing tool.
-#
-# Rename test_call_throws_exception_with_missing_tool to test_call_returns_error_message_when_missing_tool.
 @pytest.mark.asyncio
 async def test_call_returns_error_message_when_missing_tool(logger_mock: LoggerMock):
     async with AsyncExitStack() as stack:

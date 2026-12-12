@@ -5,7 +5,14 @@ _A brute, not a gent._
 This is a simple agent harness.
 
 
-## Features
+## Project Goal
+
+This is my Hello-World-meets-Linux-from-Scratch project for learning what makes agents and harnesses tick and where the boundaries between them lie.
+
+I'm only adding features as I need them. There's still some essential functionality missing, but looping and tool use are usable.
+
+
+## Functionality Available
 
 * Agentic loop
 * Uses OpenAI API

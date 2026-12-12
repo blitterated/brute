@@ -99,4 +99,4 @@ class McpServerManager(LoadableTools):
                 schema = self._generate_tool_schema(tool)
                 self._mcp_tools.append(McpTool(server, tool.name, schema, session))
 
-            self._log.info(f"MCP connected '{server}': {[tl.name for tl in new_tools]}")
+            self._log.info(f"MCP launched: '{server}': {[tl.name for tl in new_tools]}")

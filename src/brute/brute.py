@@ -50,7 +50,7 @@ async def run_agent_loop(
 
             result = await tool_mgr.call(
                 tool_call.function.name,
-                tool_call.function.arguments
+                json.loads(tool_call.function.arguments)
             )
 
             LOG.info(f"brute: Tool Call Result:\n\t{result}\n")

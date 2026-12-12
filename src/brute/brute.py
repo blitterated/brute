@@ -45,15 +45,10 @@ async def run_agent_loop(
 
         # tool_call: openai.types.chat.chat_completion_message_function_tool_call.ChatCompletionMessageFunctionToolCall
         for tool_call in response_msg.tool_calls:
-
-            LOG.debug(f"run_agent_loop(): tool_call:\n{tool_call}\n") # DEBUG
-
             result = await tool_mgr.call(
                 tool_call.function.name,
                 json.loads(tool_call.function.arguments)
             )
-
-            LOG.info(f"brute: Tool Call Result:\n\t{result}\n")
 
             messages.append({
                 "role": "tool",

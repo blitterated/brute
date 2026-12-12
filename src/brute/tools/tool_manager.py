@@ -1,3 +1,5 @@
+import textwrap
+
 from contextlib import AsyncExitStack
 from pathlib import Path
 
@@ -81,7 +83,7 @@ class ToolManager:
         Call a CallableTool in the ToolManager's collection.
         """
 
-        self._log.info(f"ToolManager.call(): Tool Call Request:\n\tName: {name}\n\tArgs: {args}")
+        self._log.info(f"ToolManager.call(): Request: {name}({args})")
 
         # TODO: Why do we bail if the tool doesn't exist, but return an error string for any other error?
         #
@@ -96,6 +98,9 @@ class ToolManager:
             raise Exception(f"\"{name}\" tool is not in ToolManager's collection.")
 
         try:
-            return await self._tools[name].run(args)
+            response = await self._tools[name].run(args)
+            formatted_resp = textwrap.indent(response, '\t')
+            self._log.info(f"ToolManager.call(): Response:\n{formatted_resp}\n")
+            return response
         except Exception as ex:
             return f"Error running tool call for '{name}':\n{type(ex).__name__}: {ex}"

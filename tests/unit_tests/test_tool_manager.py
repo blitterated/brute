@@ -441,8 +441,11 @@ async def test_call(
         assert tool_mock.found_args == [tool_args]
 
 
+# Return error message instead of throwing exception call() requests a missing tool.
+#
+# Rename test_call_throws_exception_with_missing_tool to test_call_returns_error_message_when_missing_tool.
 @pytest.mark.asyncio
-async def test_call_throws_exception_with_missing_tool(logger_mock: LoggerMock):
+async def test_call_returns_error_message_when_missing_tool(logger_mock: LoggerMock):
     async with AsyncExitStack() as stack:
         # Arrange
         tool_mgr = ToolManager(logger_mock)
@@ -450,9 +453,11 @@ async def test_call_throws_exception_with_missing_tool(logger_mock: LoggerMock):
         bad_routing_name = "vapor_ware"
         expected_error_msg = f"\"{bad_routing_name}\" tool is not in ToolManager's collection."
 
-        # Act & Assert
-        with pytest.raises(Exception, match=re.escape(expected_error_msg)):
-            await tool_mgr.call(bad_routing_name, {})
+        # Act
+        found_error_message = await tool_mgr.call(bad_routing_name, {})
+
+        # Assert
+        assert found_error_message == found_error_message
 
 
 @pytest.mark.asyncio

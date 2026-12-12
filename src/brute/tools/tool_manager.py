@@ -92,12 +92,14 @@ class ToolManager:
         #       those could be an MCP tool calling across a network.
         #
         #       But still, this really needs to be thought out. Considering a Result monad approach.
-
-        # Bail if tool doesn't exist
-        if not name in self._tools:
-            raise Exception(f"\"{name}\" tool is not in ToolManager's collection.")
-
+        #
+        #       UPDATE: Code has been moved to the top of the try block below. That way, if the tool doesn't
+        #       exist in ToolManager's collection, the model will receive the error and can try another tool.
         try:
+            if not name in self._tools:
+                self._log.error(f"ToolManager.call(): The tool \"{name}\" was not found in ToolManager's collection.")
+                raise Exception(f"\"{name}\" tool is not available.")
+
             response = await self._tools[name].run(args)
             formatted_resp = textwrap.indent(response, '\t')
             self._log.info(f"ToolManager.call(): Response:\n{formatted_resp}\n")

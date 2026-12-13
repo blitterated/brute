@@ -7,7 +7,7 @@ from brute.logging import StdErrLogger
 
 
 @pytest.fixture()
-def get_new_stderr_logger() -> Loggable:
+def std_err_logger() -> Loggable:
     """
     Create and return a logger that dumps to STDERR.
     """

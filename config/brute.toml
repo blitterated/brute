@@ -22,7 +22,7 @@ level = "debug"
 
 
 [MCP]
-mcp_cfg_path = "../mcp_servers.json"
+mcp_server_config = "mcp_servers.json"
 
 
 [Model_Client]

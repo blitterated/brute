@@ -19,13 +19,13 @@ mcp_tool_names  = ["reverse", "rot13"]
 
 
 @pytest.mark.asyncio
-async def test_mcp_stack(generateMcpTestConfigFile, std_err_logger):
+async def test_mcp_stack(generate_mcp_test_config_file, std_err_logger):
     async with AsyncExitStack() as stack:
         # Arrange
         tool_arguments = { "aString": "Pack my box with five dozen liquor jugs!" }
         expected_mcp_tool_response = "!sguj rouqil nezod evif htiw xob ym kcaP"
 
-        mcp_mgr = McpServerManager(stack, generateMcpTestConfigFile(mcp_server_name), std_err_logger)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), std_err_logger)
         await mcp_mgr.launch_servers()
 
         tool_mgr = ToolManager(std_err_logger)
@@ -39,14 +39,14 @@ async def test_mcp_stack(generateMcpTestConfigFile, std_err_logger):
 
 
 @pytest.mark.asyncio
-async def test_mcp_stack_multiple_calls(generateMcpTestConfigFile, std_err_logger):
+async def test_mcp_stack_multiple_calls(generate_mcp_test_config_file, std_err_logger):
     async with AsyncExitStack() as stack:
         # Arrange
         reverse_tool_arguments    = { "aString": "The five boxing wizards jump quickly." }
         expected_reverse_response = ".ylkciuq pmuj sdraziw gnixob evif ehT"
         expected_rot13_response   = ".lyxpvhd czhw fqenmvj tavkbo rivs ruG"
 
-        mcp_mgr = McpServerManager(stack, generateMcpTestConfigFile(mcp_server_name), std_err_logger)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), std_err_logger)
         await mcp_mgr.launch_servers()
 
         tool_mgr = ToolManager(std_err_logger)
@@ -66,11 +66,11 @@ async def test_mcp_stack_multiple_calls(generateMcpTestConfigFile, std_err_logge
 
 
 @pytest.mark.asyncio
-async def test_tools_property(generateMcpTestConfigFile, std_err_logger):
+async def test_tools_property(generate_mcp_test_config_file, std_err_logger):
     async with AsyncExitStack() as stack:
         # Arrange
         expected_mcp_tools = [StdIoMcpTestServer.reverse_tool_name, StdIoMcpTestServer.rot13_tool_name]
-        mcp_mgr = McpServerManager(stack, generateMcpTestConfigFile(mcp_server_name), std_err_logger)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), std_err_logger)
         await mcp_mgr.launch_servers()
 
         # Act

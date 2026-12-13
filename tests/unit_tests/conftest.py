@@ -66,7 +66,7 @@ def create_mcp_test_config_file(tmp_path: Path) -> Callable[[dict], Path]:
     return generate
 
 
-def generateMcpTestConfig(*mcp_server_names: str) -> dict:
+def generate_mcp_test_config(*mcp_server_names: str) -> dict:
     """
     Create config for an mcpServers.json config file.
 
@@ -84,7 +84,7 @@ def generateMcpTestConfig(*mcp_server_names: str) -> dict:
 
 
 @pytest.fixture()
-def generateMcpTestConfigFile(
+def generate_mcp_test_config_file(
     create_mcp_test_config_file: Callable[[str], Path]
 ) -> Callable[[str], Path]:
     """
@@ -94,6 +94,6 @@ def generateMcpTestConfigFile(
     each will also point to an instance of stdio_mcp_test_server.py.
     """
     def generate(*mcp_server_names: str) -> Path:
-        mcp_test_cfg_content = generateMcpTestConfig(*mcp_server_names)
+        mcp_test_cfg_content = generate_mcp_test_config(*mcp_server_names)
         return create_mcp_test_config_file(mcp_test_cfg_content)
     return generate

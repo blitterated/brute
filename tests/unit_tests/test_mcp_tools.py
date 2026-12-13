@@ -19,16 +19,16 @@ mcp_tool_names  = ["reverse", "rot13"]
 
 
 @pytest.mark.asyncio
-async def test_mcp_stack(generate_mcp_test_config_file, std_err_logger):
+async def test_mcp_stack(generate_mcp_test_config_file, stderr_logger):
     async with AsyncExitStack() as stack:
         # Arrange
         tool_arguments = { "aString": "Pack my box with five dozen liquor jugs!" }
         expected_mcp_tool_response = "!sguj rouqil nezod evif htiw xob ym kcaP"
 
-        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), std_err_logger)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), stderr_logger)
         await mcp_mgr.launch_servers()
 
-        tool_mgr = ToolManager(std_err_logger)
+        tool_mgr = ToolManager(stderr_logger)
         tool_mgr.load_tools(mcp_mgr)
 
         # Act
@@ -39,17 +39,17 @@ async def test_mcp_stack(generate_mcp_test_config_file, std_err_logger):
 
 
 @pytest.mark.asyncio
-async def test_mcp_stack_multiple_calls(generate_mcp_test_config_file, std_err_logger):
+async def test_mcp_stack_multiple_calls(generate_mcp_test_config_file, stderr_logger):
     async with AsyncExitStack() as stack:
         # Arrange
         reverse_tool_arguments    = { "aString": "The five boxing wizards jump quickly." }
         expected_reverse_response = ".ylkciuq pmuj sdraziw gnixob evif ehT"
         expected_rot13_response   = ".lyxpvhd czhw fqenmvj tavkbo rivs ruG"
 
-        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), std_err_logger)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), stderr_logger)
         await mcp_mgr.launch_servers()
 
-        tool_mgr = ToolManager(std_err_logger)
+        tool_mgr = ToolManager(stderr_logger)
         tool_mgr.load_tools(mcp_mgr)
 
         # Act
@@ -57,8 +57,8 @@ async def test_mcp_stack_multiple_calls(generate_mcp_test_config_file, std_err_l
         rot13_tool_arguments   = { "aString": found_reverse_response }
         found_rot13_response   = await tool_mgr.call(StdIoMcpTestServer.rot13_tool_name, rot13_tool_arguments)
 
-        std_err_logger.warn(f"\ntest_mcp_stack_multiple_calls(): found_reverse_response: {found_reverse_response}")
-        std_err_logger.warn(f"test_mcp_stack_multiple_calls(): found_rot13_response:   {found_rot13_response}")
+        stderr_logger.warn(f"\ntest_mcp_stack_multiple_calls(): found_reverse_response: {found_reverse_response}")
+        stderr_logger.warn(f"test_mcp_stack_multiple_calls(): found_rot13_response:   {found_rot13_response}")
 
         # Assert
         assert found_reverse_response == expected_reverse_response
@@ -66,11 +66,11 @@ async def test_mcp_stack_multiple_calls(generate_mcp_test_config_file, std_err_l
 
 
 @pytest.mark.asyncio
-async def test_tools_property(generate_mcp_test_config_file, std_err_logger):
+async def test_tools_property(generate_mcp_test_config_file, stderr_logger):
     async with AsyncExitStack() as stack:
         # Arrange
         expected_mcp_tools = [StdIoMcpTestServer.reverse_tool_name, StdIoMcpTestServer.rot13_tool_name]
-        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), std_err_logger)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), stderr_logger)
         await mcp_mgr.launch_servers()
 
         # Act

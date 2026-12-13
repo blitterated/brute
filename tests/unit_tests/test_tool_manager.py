@@ -218,11 +218,11 @@ async def test_load_tools_with_mcp(
         stderr_logger: StdErrLogger,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
-        createMcpTestConfigFile: Callable[[dict], Path],
+        create_mcp_test_config_file: Callable[[dict], Path],
 ):
     async with AsyncExitStack() as stack:
         # Arrange
-        test_mcp_cfg = createMcpTestConfigFile({
+        test_mcp_cfg = create_mcp_test_config_file({
             "mcpServers": {
                 "time":      { "command": "uvx", "args": [ "mcp-server-time"    ] },
                 "fetch":     { "command": "uvx", "args": [ "mcp-server-fetch"   ] },

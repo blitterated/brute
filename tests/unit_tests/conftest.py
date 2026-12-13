@@ -54,7 +54,7 @@ def generate_expected_markdown_file(
 
 
 @pytest.fixture()
-def createMcpTestConfigFile(tmp_path: Path) -> Callable[[dict], Path]:
+def create_mcp_test_config_file(tmp_path: Path) -> Callable[[dict], Path]:
     """
     Generate and return a temp mcpServers.json file for testing purposes.
     """
@@ -85,7 +85,7 @@ def generateMcpTestConfig(*mcp_server_names: str) -> dict:
 
 @pytest.fixture()
 def generateMcpTestConfigFile(
-    createMcpTestConfigFile: Callable[[str], Path]
+    create_mcp_test_config_file: Callable[[str], Path]
 ) -> Callable[[str], Path]:
     """
     Generate and return an mcpServers.json file for testing purposes.
@@ -95,5 +95,5 @@ def generateMcpTestConfigFile(
     """
     def generate(*mcp_server_names: str) -> Path:
         mcp_test_cfg_content = generateMcpTestConfig(*mcp_server_names)
-        return createMcpTestConfigFile(mcp_test_cfg_content)
+        return create_mcp_test_config_file(mcp_test_cfg_content)
     return generate

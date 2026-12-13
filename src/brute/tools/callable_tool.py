@@ -1,6 +1,6 @@
 import functools
 
-from typing import Protocol, runtime_checkable
+from typing import Protocol
 
 from .tool_exception import ToolException
 

@@ -1,11 +1,13 @@
-import builtins
 import pytest
 import re
 
 from collections.abc import Callable
 from pathlib import Path
 
+
+import builtins
 import brute.tools.builtins as btools
+
 from brute.tools import ToolException, ToolCommandException
 
 

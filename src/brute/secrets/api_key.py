@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 
 DEFAULT_KEY_PATH = "API/oMLX/api_key"
-DEFAULT_KEY_ENV_VAR= "OMLX_API_KEY"
+DEFAULT_KEY_ENV_VAR = "OMLX_API_KEY"
 
 DEFAULT_SUBPROC_COMMAND = ["gopass", "show", "-o"]
 

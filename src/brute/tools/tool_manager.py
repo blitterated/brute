@@ -1,7 +1,6 @@
 import textwrap
 
 from contextlib import AsyncExitStack
-from pathlib import Path
 
 from .callable_tool import CallableTool
 from .loadable_tools import LoadableTools
@@ -85,17 +84,9 @@ class ToolManager:
 
         self._log.info(f"ToolManager.call(): Request: {name}({args})")
 
-        # TODO: Why do we bail if the tool doesn't exist, but return an error string for any other error?
-        #
-        #       Mainly b/c we should never see a missing tool in regular usage. It's truly exceptional.
-        #       The ones returned as a string are a result of calling a tool's run() method. Any one of
-        #       those could be an MCP tool calling across a network.
-        #
-        #       But still, this really needs to be thought out. Considering a Result monad approach.
-        #
-        #       UPDATE: Code has been moved to the top of the try block below. That way, if the tool doesn't
-        #       exist in ToolManager's collection, the model will receive the error and can try another tool.
         try:
+            # Alert the model if the tool doesn't exist in ToolManager's collection.
+            # The model will receive the error and can try a different tool.
             if not name in self._tools:
                 self._log.error(f"ToolManager.call(): The tool \"{name}\" was not found in ToolManager's collection.")
                 raise Exception(f"\"{name}\" tool is not available.")

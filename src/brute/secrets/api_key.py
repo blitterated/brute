@@ -3,11 +3,7 @@ import subprocess
 
 from dataclasses import dataclass
 
-
-DEFAULT_KEY_PATH = "API/oMLX/api_key"
-DEFAULT_KEY_ENV_VAR = "OMLX_API_KEY"
-
-DEFAULT_SUBPROC_COMMAND = ["gopass", "show", "-o"]
+from brute.config import BruteSettings
 
 
 @dataclass
@@ -16,8 +12,8 @@ class KeyResult:
     api_key: str  = ""
 
 
-def _get_key_from_env():
-    api_key = os.getenv(DEFAULT_KEY_ENV_VAR)
+def _get_key_from_env(settings: BruteSettings):
+    api_key = os.getenv(settings.secrets.default_key_env_var)
 
     if (api_key == None):
         return KeyResult(success=False)
@@ -25,9 +21,9 @@ def _get_key_from_env():
         return KeyResult(success=True, api_key=api_key)
 
 
-def _get_key_from_gopass() -> str:
-    subproc_cmd: list[str] = [*DEFAULT_SUBPROC_COMMAND]
-    subproc_cmd.append(DEFAULT_KEY_PATH)
+def _get_key_from_gopass(settings: BruteSettings) -> str:
+    subproc_cmd: list[str] = [*settings.secrets.default_subproc_command]
+    subproc_cmd.append(settings.secrets.default_key_path)
 
     try:
         result = subprocess.run(
@@ -41,12 +37,12 @@ def _get_key_from_gopass() -> str:
         return api_key
 
     except subprocess.CalledProcessError as ex:
-        raise RuntimeError(f"gopass failed for '{DEFAULT_KEY_PATH}': {ex.stderr.strip()}") from ex
+        raise RuntimeError(f"gopass failed for '{settings.secrets.default_key_path}': {ex.stderr.strip()}") from ex
 
 
-def get_key() -> str:
-    key_result = _get_key_from_env()
+def get_key(settings: BruteSettings) -> str:
+    key_result = _get_key_from_env(settings)
     if (key_result.success):
         return key_result.api_key
 
-    return _get_key_from_gopass()
+    return _get_key_from_gopass(settings)

@@ -1,5 +1,6 @@
 import asyncio
 import json
+import tomllib
 
 from contextlib import AsyncExitStack
 from mcp import ClientSession, StdioServerParameters
@@ -9,7 +10,7 @@ from pathlib import Path
 import brute
 import brute.tools.builtins as builtins
 
-#from .logging import Loggable
+from .config import BruteSettings, load_settings
 from .logging import StdErrLogger
 from .tools.mcp import McpServerManager
 from .tools import ToolManager
@@ -22,6 +23,7 @@ async def run_agent_loop(
     client: AsyncOpenAI,
     tool_mgr: ToolManager,
     messages: list,
+    settings: BruteSettings,
 ) -> str:
     """
     Agentic loop for processing a given prompt request's tool calls.
@@ -32,7 +34,7 @@ async def run_agent_loop(
 
     while True:
         response = await client.chat.completions.create(
-            model=brute.MODEL,
+            model=settings.local_models.default,
             messages=messages,
             tools=tool_mgr.schemas,
         )
@@ -61,6 +63,7 @@ async def run_user_loop(
     client: AsyncOpenAI,
     tool_mgr: ToolManager,
     messages: list,
+    settings: BruteSettings,
 ) -> None:
     """
     Continuous loop for handling successive user inputs.
@@ -77,7 +80,7 @@ async def run_user_loop(
             break
 
         messages.append({"role": "user", "content": user_input})
-        response = await run_agent_loop(client, tool_mgr, messages)
+        response = await run_agent_loop(client, tool_mgr, messages, settings)
         print(f"\nBot> {response}\n")
 
 
@@ -90,7 +93,9 @@ def _locate_project_root_folder() -> Path:
     raise FileNotFoundError("project root not found.")
 
 
-async def launch_user_loop() -> None:
+async def launch_user_loop(
+    settings: BruteSettings,
+) -> None:
     """
     Initialize and enter the user loop.
 
@@ -100,7 +105,7 @@ async def launch_user_loop() -> None:
     """
     async with AsyncExitStack() as stack:
         project_root = _locate_project_root_folder()
-        mcp_cfg_path = project_root / "config"/ "mcp_servers.json"
+        mcp_cfg_path = project_root / "config" / settings.mcp.mcp_server_config
 
         LOG.info(f"\nbrute config path: {mcp_cfg_path}")
 
@@ -114,20 +119,30 @@ async def launch_user_loop() -> None:
         tool_mgr.add_tool(builtins.RunCommandTool())
         tool_mgr.load_tools(mcp_mgr)
 
-        client = brute.client.create_async()
-        messages = [{"role": "system", "content": brute.SYSTEM_PROMPT}]
+        client = brute.client.create_async(settings)
+        messages = [{"role": "system", "content": settings.prompts.system}]
 
         print("I am brute! Quit with 'exit', 'quit', or Ctrl-c.\n")
 
         try:
-            await run_user_loop(client, tool_mgr, messages)
+            await run_user_loop(client, tool_mgr, messages, settings)
         except(EOFError, KeyboardInterrupt):
             LOG.info("\nEND OF LINE")
 
+def _load_settings_from_config_file() -> BruteSettings:
+    project_root = _locate_project_root_folder()
+    brute_config = project_root / "config" / "brute.toml"
+    with open(brute_config, "rb") as bcfg:
+        raw_config = tomllib.load(bcfg)
+    settings = load_settings(raw_config)
+    return settings
+
 
 def main() -> None:
+    settings = _load_settings_from_config_file()
+
     # Entrypoint into async
-    asyncio.run(launch_user_loop())
+    asyncio.run(launch_user_loop(settings))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 import brute.model_client as client
 import brute.tools as tools
+import brute.config as config
 
 #MODEL = "Llama-3.2-3B-Instruct-8bit"
 #MODEL = "Qwen2.5-Coder-7B-Instruct-MLX-8bit"

@@ -9,7 +9,6 @@ class StdErrLogger(Loggable):
         print(message, file=sys.stderr)
 
     def debug(self, message: str) -> None:
-        #self.log(ansi.style.bold + ansi.bg.bright.cyan + ansi.fg.bright.white + message + ansi.reset)
         self.log(ansi.fg.magenta + message + ansi.reset)
 
     def info(self, message: str) -> None:

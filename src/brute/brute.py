@@ -102,7 +102,7 @@ async def launch_user_loop() -> None:
         project_root = _locate_project_root_folder()
         mcp_cfg_path = project_root / "config"/ "mcp_servers.json"
 
-        LOG.info(f"\nbrute config path: {mcp_cfg_path}") # DEBUG
+        LOG.info(f"\nbrute config path: {mcp_cfg_path}")
 
         mcp_mgr = McpServerManager(stack, mcp_cfg_path, LOG)
         await mcp_mgr.launch_servers()

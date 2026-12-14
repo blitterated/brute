@@ -19,10 +19,6 @@ def config_dir() -> Path:
     project_root_dir = current_dir.parent
     config_dir = project_root_dir / CONFIG_DIR_NAME
 
-    print(f"current_dir: {current_dir}") # DEBUG
-    print(f"project_root_dir: {project_root_dir}") # DEBUG
-    print(f"config_dir: {config_dir}") # DEBUG
-
     if not config_dir.exists():
         raise FileNotFoundError(f"brute config folder '{CONFIG_DIR_NAME}' not found.")
 
@@ -32,8 +28,6 @@ def config_dir() -> Path:
 @pytest.fixture
 def brute_config(config_dir) -> Path:
     brute_config = config_dir / BRUTE_CONFIG_FILENAME
-
-    print(f"brute_config: {brute_config}") # DEBUG
 
     if not brute_config.exists():
         raise FileNotFoundError(f"brute config file '{BRUTE_CONFIG_FILENAME}' not found.")

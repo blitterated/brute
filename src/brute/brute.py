@@ -133,9 +133,9 @@ async def launch_user_loop(
 
 # TODO: move to config module
 def _load_settings_from_config_file() -> BruteSettings:
-    project_root = _locate_project_root_folder()
-    brute_config = project_root / config.CONFIG_DIR_NAME / config.CONFIG_FILENAME
-    with open(brute_config, "rb") as bcfg:
+    project_root_path = _locate_project_root_folder()
+    brute_config_path = project_root_path / config.CONFIG_DIR_NAME / config.CONFIG_FILENAME
+    with open(brute_config_path, "rb") as bcfg:
         raw_config = tomllib.load(bcfg)
     settings = config.load_settings(raw_config)
     return settings

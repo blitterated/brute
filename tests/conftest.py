@@ -58,22 +58,22 @@ def settings(default_raw_settings) -> BruteSettings:
 
 
 @pytest.fixture
-def config_dir() -> Path:
+def brute_config_dir() -> Path:
     current_dir = Path(__file__).resolve().parent
     project_root_dir = current_dir.parent
-    config_dir = project_root_dir / CONFIG_DIR_NAME
+    brute_config_dir = project_root_dir / CONFIG_DIR_NAME
 
-    if not config_dir.exists():
+    if not brute_config_dir.exists():
         raise FileNotFoundError(f"brute config folder '{CONFIG_DIR_NAME}' not found.")
 
-    return config_dir
+    return brute_config_dir
 
 
 @pytest.fixture
-def brute_config(config_dir) -> Path:
-    brute_config = config_dir / CONFIG_FILENAME
+def brute_config_path(brute_config_dir) -> Path:
+    brute_config_path = brute_config_dir / CONFIG_FILENAME
 
-    if not brute_config.exists():
+    if not brute_config_path.exists():
         raise FileNotFoundError(f"brute config file '{CONFIG_FILENAME}' not found.")
 
-    return brute_config
+    return brute_config_path

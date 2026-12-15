@@ -37,9 +37,9 @@ def test_load_settings(default_raw_settings):
     assert(settings.secrets.default_subproc_command == expected_default_subproc_command)
 
 
-def test_load_configuration_file(brute_config):
+def test_load_configuration_file(brute_config_path):
     # Arrange
-    with open(brute_config, "rb") as bcfg:
+    with open(brute_config_path, "rb") as bcfg:
         brute_settings = tomllib.load(bcfg)
 
     expected_local_models = [

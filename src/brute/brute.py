@@ -8,9 +8,10 @@ from openai import AsyncOpenAI
 from pathlib import Path
 
 import brute
+import brute.config as config
 import brute.tools.builtins as builtins
 
-from .config import BruteSettings, load_settings
+from .config import BruteSettings # <== Redundant, but makes for cleaner code below.
 from .logging import StdErrLogger
 from .tools.mcp import McpServerManager
 from .tools import ToolManager
@@ -129,12 +130,14 @@ async def launch_user_loop(
         except(EOFError, KeyboardInterrupt):
             LOG.info("\nEND OF LINE")
 
+
+# TODO: move to config module
 def _load_settings_from_config_file() -> BruteSettings:
     project_root = _locate_project_root_folder()
-    brute_config = project_root / "config" / "brute.toml"
+    brute_config = project_root / config.CONFIG_DIR_NAME / config.CONFIG_FILENAME
     with open(brute_config, "rb") as bcfg:
         raw_config = tomllib.load(bcfg)
-    settings = load_settings(raw_config)
+    settings = config.load_settings(raw_config)
     return settings
 
 

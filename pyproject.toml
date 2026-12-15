@@ -34,3 +34,11 @@ testpaths = ["tests"]
 
 # Prevents "ModuleNotFoundError: No module named 'foo.bar.baz'".
 pythonpath = ["."]
+
+# Mark tests for running/exclusion. Use pytests `-m` or `-k` with these.
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: tests that hit external services",
+    "smoke: critical path tests",
+    "exploratory: marks a test as not a test, but more of a harness for exploration.",
+]

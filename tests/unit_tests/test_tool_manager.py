@@ -29,8 +29,8 @@ class LoggerMock(Loggable):
     def info(self, message: str) -> None:
         self.messages.append( ("info", message) )
 
-    def warn(self, message: str) -> None:
-        self.messages.append( ("warn", message) )
+    def warning(self, message: str) -> None:
+        self.messages.append( ("warning", message) )
 
     def error(self, message: str) -> None:
         self.messages.append( ("error", message) )

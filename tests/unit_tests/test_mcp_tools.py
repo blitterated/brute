@@ -57,8 +57,8 @@ async def test_mcp_stack_multiple_calls(generate_mcp_test_config_file, stderr_lo
         rot13_tool_arguments   = { "aString": found_reverse_response }
         found_rot13_response   = await tool_mgr.call(StdIoMcpTestServer.rot13_tool_name, rot13_tool_arguments)
 
-        stderr_logger.warn(f"\ntest_mcp_stack_multiple_calls(): found_reverse_response: {found_reverse_response}")
-        stderr_logger.warn(f"test_mcp_stack_multiple_calls(): found_rot13_response:   {found_rot13_response}")
+        stderr_logger.warning(f"\ntest_mcp_stack_multiple_calls(): found_reverse_response: {found_reverse_response}")
+        stderr_logger.warning(f"test_mcp_stack_multiple_calls(): found_rot13_response:   {found_rot13_response}")
 
         # Assert
         assert found_reverse_response == expected_reverse_response

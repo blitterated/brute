@@ -14,8 +14,11 @@ class StdErrLogger(Loggable):
     def info(self, message: str) -> None:
         self.log(ansi.fg.cyan + message + ansi.reset)
 
-    def warn(self, message: str) -> None:
+    def warning(self, message: str) -> None:
         self.log(ansi.fg.yellow + message + ansi.reset)
 
     def error(self, message: str) -> None:
+        self.log(ansi.fg.red + message + ansi.reset)
+
+    def critical(self, message: str) -> None:
         self.log(ansi.fg.red + message + ansi.reset)

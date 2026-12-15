@@ -74,7 +74,7 @@ class McpServerManager(LoadableTools):
         Read in mcpServers.json config, fetch tool schemas, and launch each MCP server.
         """
         if len(self._mcp_configs) < 1:
-            self._log.warn("WARNING: mcpServers.json is empty.")
+            self._log.warning("WARNING: mcpServers.json is empty.")
 
         for server, spec in self._mcp_configs.items():
             params = self._get_server_params_from_spec(spec)

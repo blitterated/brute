@@ -79,8 +79,3 @@ def test_load_configuration_file(brute_config_path):
     assert(found_default_key_path == expected_default_key_path)
     assert(found_default_key_env_var == expected_default_key_env_var)
     assert(found_default_subproc_command == expected_default_subproc_command)
-
-    # Acquire
-    #sep = '-' * 60
-    #pretty_config = json.dumps(brute_settings, indent=4)
-    #print(f"brute Configuration:\n{sep}\n\n{pretty_config}")

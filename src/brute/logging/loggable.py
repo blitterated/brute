@@ -1,7 +1,6 @@
-from typing import Protocol, runtime_checkable
+from typing import Protocol
 
 
-#@runtime_checkable # <-- Enables usage of isinstance(tool, CallableTool)
 class Loggable(Protocol):
     def debug(self, message: str) -> None: ...
     def info(self, message: str) -> None: ...

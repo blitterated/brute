@@ -93,7 +93,6 @@ class StdIoMcpTestServer(metaclass=StdIoMcpTestServerMeta):
 
 
     def __init__(self, enable_logging: bool):
-        #self.meta = type(StdIoMcpTestServer)
         self.logging_enabled = enable_logging
 
 

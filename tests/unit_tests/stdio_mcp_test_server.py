@@ -188,6 +188,7 @@ class StdIoMcpTestServer(metaclass=StdIoMcpTestServerMeta):
 
             if method == "notifications/initialized":
                 # Nothing else to do except log the call.
+                # TODO: Log the call.
                 continue
 
             request_id: int = self.extract_request_id_from_json(request)

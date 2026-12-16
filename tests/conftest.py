@@ -8,14 +8,6 @@ from brute.logging import Loggable
 from brute.logging import StdErrLogger
 
 
-@pytest.fixture()
-def stderr_logger() -> Loggable:
-    """
-    Create and return a logger that dumps to STDERR.
-    """
-    return StdErrLogger()
-
-
 @pytest.fixture
 def default_raw_settings():
     return {
@@ -55,6 +47,14 @@ def default_raw_settings():
 @pytest.fixture
 def settings(default_raw_settings) -> BruteSettings:
     return load_settings(default_raw_settings)
+
+
+@pytest.fixture()
+def stderr_logger() -> Loggable:
+    """
+    Create and return a logger that dumps to STDERR.
+    """
+    return StdErrLogger()
 
 
 @pytest.fixture

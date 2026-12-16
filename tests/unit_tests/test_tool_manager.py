@@ -109,24 +109,6 @@ def loadable_tools_stub() -> LoadableToolsStub:
 
 
 ############################################################
-# Quick-n-Dirty STDERR Logging                             #
-############################################################
-
-def p_stderr(text: str) -> None:
-    print(text, file=sys.stderr)
-
-
-def dump_tools(tool_mgr: ToolManager):
-    p_stderr(f"tool_mgr id: {id(tool_mgr)}")
-
-    existing_tools = tool_mgr.list_tools()
-    p_stderr(f"tool count: {len(existing_tools)}")
-
-    for et in existing_tools:
-        p_stderr(f"\t{et}")
-
-
-############################################################
 # Tests                                                    #
 ############################################################
 

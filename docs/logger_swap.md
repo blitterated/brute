@@ -186,7 +186,8 @@ TODO:
 
 * ✅ Move `load_settings()` from `brute.config.brute_settings.py` to `brute.config.config_loader.py`.
 * ✅ Make imports in `brute.config.config_loader.py` explicit with `from ... import ...`.
-* 🚧 Move `_load_settings_from_config_file()` and `_locate_project_root_folder()` from `brute.py` to `brute.config.config_loader.py`.
+* ✅ Move `_load_settings_from_config_file()` and `_locate_project_root_folder()` from `brute.py` to `brute.config.config_loader.py`.
+* 🚧 Move `mcp_server_config` loading code from `brute.py::launch_user_loop()` to `brute.config.config_loader`.
 * Convert `brute.py` from a script to a class.
 * Swap out StdErrLogger for NativeLogger.
    * `src/brute/brute.py`

@@ -129,6 +129,7 @@ def test_run_command_stdout(user_always_says_yes):
 
 def test_run_command_stderr(user_always_says_yes):
     expected_cmd_stderr = "... --- ...   ... --- ..."
+    # TODO: Is this really doing what I think it's doing? Writing to and capturing STDERR?
     found_cmd_stderr = btools.RunCommandTool().run_command(f"1>&2 echo \"{expected_cmd_stderr}\"")
     assert found_cmd_stderr == expected_cmd_stderr
 

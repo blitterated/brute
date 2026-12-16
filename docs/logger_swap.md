@@ -194,4 +194,5 @@ TODO:
    * Code needs to pulled out of `brute.py` first.
    * Maybe pull the `ansi` module in as well.
       * `ansi` code is needed by `stdio_mcp_test_server` as well
+* Figure out why `test_mcp_tools.py` log messages are no longer showing.
 

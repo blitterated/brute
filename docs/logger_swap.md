@@ -33,9 +33,9 @@ Status: ❌ Won't Do.
 * This is code testing `run_command()`'s output. It has nothing to do with logging.
 
 
-#### Add native_logger fixture
+#### ✅ Add native_logger fixture
 
-Add a `native_logger` fixture to `tests/conftest.py` that operates the same as the `stderr_logger` fixture.
+✅ Add a `native_logger` fixture to `tests/conftest.py` that operates the same as the `stderr_logger` fixture.
 
 ```python
 from brute.logging import NativeLogger
@@ -43,8 +43,10 @@ from brute.logging import NativeLogger
 def native_logger() -> Loggable:
 ```
 
+Status: ✅ Done.
 
-#### test_tool_manager
+
+#### ✅ test_tool_manager
 
 ```text
 tests/unit_tests/test_tool_manager.py
@@ -62,13 +64,13 @@ tests/unit_tests/test_tool_manager.py
 242:        mcp_mgr = McpServerManager(stack, test_mcp_cfg, stderr_logger)
 ```
 
-Status: 🚧 In Progress
+Status: ✅ Done.
 
 * ✅ Remove Quick-n-Dirty STDERR Logging. [112-26]
-* Swap in NativeLogger in for StdErrLogger. [13, 221, 240, 242]
+* ✅ Swap in NativeLogger in for StdErrLogger. [13, 221, 240, 242]
 
 
-#### test_mcp_tools
+#### 🚧 test_mcp_tools
 
 ```text
 tests/unit_tests/test_mcp_tools.py
@@ -84,6 +86,8 @@ tests/unit_tests/test_mcp_tools.py
 69:async def test_tools_property(generate_mcp_test_config_file, stderr_logger):
 73:        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), stderr_logger)
 ```
+
+Status: 🚧 In Progress
 
 
 #### stdio_mcp_test_server

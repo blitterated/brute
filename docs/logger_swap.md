@@ -28,7 +28,20 @@ tests/unit_tests/test_builtin_tools.py
 133:    assert found_cmd_stderr == expected_cmd_stderr
 ```
 
-Status: ❌ Won't Do. This is code testing `run_command()`'s output. It has nothing to do with logging.
+Status: ❌ Won't Do.
+
+* This is code testing `run_command()`'s output. It has nothing to do with logging.
+
+
+#### Add native_logger fixture
+
+Add a `native_logger` fixture to `tests/conftest.py` that operates the same as the `stderr_logger` fixture.
+
+```python
+from brute.logging import NativeLogger
+...
+def native_logger() -> Loggable:
+```
 
 
 #### test_tool_manager

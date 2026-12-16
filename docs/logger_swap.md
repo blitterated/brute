@@ -1,0 +1,123 @@
+# Logger Swap
+
+I need to rip out the StdErrLogger, any other logging using STDERR directly, and replace them with NativeLogger.
+I'm using output from a search for the string "stderr".
+
+```sh
+rg stderr
+```
+
+
+## Task List
+
+This task list is based on the output of `rg stderr`.
+
+
+### Non-dependee Tasks
+
+Swap in NativeLogger if applicable.
+
+
+#### test_builtin_tools
+
+```text
+tests/unit_tests/test_builtin_tools.py
+130:def test_run_command_stderr(user_always_says_yes):
+131:    expected_cmd_stderr = "... --- ...   ... --- ..."
+132:    found_cmd_stderr = btools.RunCommandTool().run_command(f"1>&2 echo \"{expected_cmd_stderr}\"")
+133:    assert found_cmd_stderr == expected_cmd_stderr
+```
+
+
+#### test_tool_manager
+
+```text
+tests/unit_tests/test_tool_manager.py
+13:from brute.logging import Loggable, StdErrLogger
+112:# Quick-n-Dirty STDERR Logging                             #
+115:def p_stderr(text: str) -> None:
+116:    print(text, file=sys.stderr)
+120:    p_stderr(f"tool_mgr id: {id(tool_mgr)}")
+123:    p_stderr(f"tool count: {len(existing_tools)}")
+126:        p_stderr(f"\t{et}")
+221:        stderr_logger: StdErrLogger,
+240:        tool_mgr = ToolManager(stderr_logger)
+242:        mcp_mgr = McpServerManager(stack, test_mcp_cfg, stderr_logger)
+```
+
+
+#### test_mcp_tools
+
+```text
+tests/unit_tests/test_mcp_tools.py
+10:from brute.logging import StdErrLogger
+22:async def test_mcp_stack(generate_mcp_test_config_file, stderr_logger):
+28:        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), stderr_logger)
+31:        tool_mgr = ToolManager(stderr_logger)
+42:async def test_mcp_stack_multiple_calls(generate_mcp_test_config_file, stderr_logger):
+49:        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), stderr_logger)
+52:        tool_mgr = ToolManager(stderr_logger)
+60:        stderr_logger.warning(f"\ntest_mcp_stack_multiple_calls(): found_reverse_response: {found_reverse_response}")
+61:        stderr_logger.warning(f"test_mcp_stack_multiple_calls(): found_rot13_response:   {found_rot13_response}")
+69:async def test_tools_property(generate_mcp_test_config_file, stderr_logger):
+73:        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), stderr_logger)
+```
+
+
+#### stdio_mcp_test_server
+
+```text
+tests/unit_tests/stdio_mcp_test_server.py
+102:        Basic logging to STDERR.
+107:            sys.stderr.write(f"{ansi.fg.bright.yellow}[STDIO_TEST_MCP]: {msg}{ansi.reset}\n")
+108:            sys.stderr.flush()
+```
+
+
+#### run_command
+
+
+```text
+src/brute/tools/builtins/run_command.py
+56:        output = (result.stdout + result.stderr).strip() or f"(no output, exit code {result.returncode})"
+```
+
+
+### Pull StdErrLogger out
+
+Swap out StdErrLogger for NativeLogger.
+
+```text
+src/brute/brute.py
+15:from .logging import StdErrLogger
+20:LOG = StdErrLogger()
+```
+
+Pull StdErrLogger out of this repo into it's own and turn it into a package.
+Maybe pull the `ansi` module in as well.
+
+```text
+src/brute/logging/__init__.py
+3:from .stderr_logger import StdErrLogger
+```
+
+```text
+src/brute/logging/stderr_logger.py
+7:class StdErrLogger(Loggable):
+9:        print(message, file=sys.stderr)
+
+```text
+tests/conftest.py
+8:from brute.logging import StdErrLogger
+12:def stderr_logger() -> Loggable:
+14:    Create and return a logger that dumps to STDERR.
+16:    return StdErrLogger()
+```
+
+
+### Needs more investigation
+
+```text
+src/brute/secrets/api_key.py
+40:        raise RuntimeError(f"gopass failed for '{settings.secrets.default_key_path}': {ex.stderr.strip()}") from ex
+```

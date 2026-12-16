@@ -36,16 +36,23 @@ Status: ❌ Won't Do. This is code testing `run_command()`'s output. It has noth
 ```text
 tests/unit_tests/test_tool_manager.py
 13:from brute.logging import Loggable, StdErrLogger
+
 112:# Quick-n-Dirty STDERR Logging                             #
 115:def p_stderr(text: str) -> None:
 116:    print(text, file=sys.stderr)
 120:    p_stderr(f"tool_mgr id: {id(tool_mgr)}")
 123:    p_stderr(f"tool count: {len(existing_tools)}")
 126:        p_stderr(f"\t{et}")
+
 221:        stderr_logger: StdErrLogger,
 240:        tool_mgr = ToolManager(stderr_logger)
 242:        mcp_mgr = McpServerManager(stack, test_mcp_cfg, stderr_logger)
 ```
+
+Status: 🚧 In Progress
+
+* ✅ Remove Quick-n-Dirty STDERR Logging. [112-26]
+* Swap in NativeLogger in for StdErrLogger. [13, 221, 240, 242]
 
 
 #### test_mcp_tools
@@ -107,6 +114,7 @@ src/brute/logging/__init__.py
 src/brute/logging/stderr_logger.py
 7:class StdErrLogger(Loggable):
 9:        print(message, file=sys.stderr)
+```
 
 ```text
 tests/conftest.py

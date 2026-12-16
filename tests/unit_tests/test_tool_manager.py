@@ -10,7 +10,7 @@ from pathlib import Path
 
 import brute.tools.builtins as btools
 
-from brute.logging import Loggable, StdErrLogger
+from brute.logging import Loggable, NativeLogger
 from brute.tools import CallableTool, LoadableTools, ToolManager
 from brute.tools.mcp import McpServerManager
 
@@ -200,7 +200,7 @@ def test_load_tools(
 
 @pytest.mark.asyncio
 async def test_load_tools_with_mcp(
-        stderr_logger: StdErrLogger,
+        native_logger: NativeLogger,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
         create_mcp_test_config_file: Callable[[dict], Path],
@@ -219,9 +219,9 @@ async def test_load_tools_with_mcp(
         expected_fetch_tools     = ['fetch']
         expected_testbench_tools = ['lint_definition', 'diff_definitions', 'validate_snapshot']
 
-        tool_mgr = ToolManager(stderr_logger)
+        tool_mgr = ToolManager(native_logger)
 
-        mcp_mgr = McpServerManager(stack, test_mcp_cfg, stderr_logger)
+        mcp_mgr = McpServerManager(stack, test_mcp_cfg, native_logger)
         await mcp_mgr.launch_servers()
 
         # Act

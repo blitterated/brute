@@ -1,32 +1,41 @@
-import brute.config.brute_settings as bs
+from .brute_settings import (
+    BruteSettings,
+    LocalModelsSetting,
+    LoggingSetting,
+    McpSetting,
+    ModelClientSetting,
+    PromptsSetting,
+    SecretsSetting,
+)
 
-def load_settings(raw_settings) -> bs.BruteSettings:
+
+def load_settings(raw_settings) -> BruteSettings:
     system_prompt: str = raw_settings["Prompts"]["system"]
-    prompts = bs.PromptsSetting(system=system_prompt)
+    prompts = PromptsSetting(system=system_prompt)
 
     model_list: list[str] = raw_settings["Local_Models"]["list"]
     default: str = raw_settings["Local_Models"]["default"]
-    local_models = bs.LocalModelsSetting(list=model_list, default=default)
+    local_models = LocalModelsSetting(list=model_list, default=default)
 
     log_level: str = raw_settings["Logging"]["level"]
-    logging = bs.LoggingSetting(level=log_level)
+    logging = LoggingSetting(level=log_level)
 
     mcp_svr_cfg: str = raw_settings["MCP"]["mcp_server_config"]
-    mcp = bs.McpSetting(mcp_server_config=mcp_svr_cfg)
+    mcp = McpSetting(mcp_server_config=mcp_svr_cfg)
 
     base_url: str = raw_settings["Model_Client"]["base_url"]
-    model_client = bs.ModelClientSetting(base_url=base_url)
+    model_client = ModelClientSetting(base_url=base_url)
 
     default_key_path = raw_settings["Secrets"]["default_key_path"]
     default_key_env_var = raw_settings["Secrets"]["default_key_env_var"]
     default_subproc_command = raw_settings["Secrets"]["default_subproc_command"]
-    secrets = bs.SecretsSetting(
+    secrets = SecretsSetting(
         default_key_path=default_key_path,
         default_key_env_var=default_key_env_var,
         default_subproc_command=default_subproc_command,
     )
 
-    brute_settings = bs.BruteSettings(
+    brute_settings = BruteSettings(
         prompts=prompts,
         local_models=local_models,
         logging=logging,

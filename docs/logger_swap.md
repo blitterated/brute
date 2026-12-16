@@ -18,7 +18,7 @@ This task list is based on the output of `rg stderr`.
 Swap in NativeLogger if applicable.
 
 
-#### test_builtin_tools
+#### ❌ test_builtin_tools
 
 ```text
 tests/unit_tests/test_builtin_tools.py
@@ -27,6 +27,8 @@ tests/unit_tests/test_builtin_tools.py
 132:    found_cmd_stderr = btools.RunCommandTool().run_command(f"1>&2 echo \"{expected_cmd_stderr}\"")
 133:    assert found_cmd_stderr == expected_cmd_stderr
 ```
+
+Status: ❌ Won't Do. This is code testing `run_command()`'s output. It has nothing to do with logging.
 
 
 #### test_tool_manager

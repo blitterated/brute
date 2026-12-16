@@ -1,11 +1,9 @@
 import asyncio
 import json
-import tomllib
 
 from contextlib import AsyncExitStack
 from mcp import ClientSession, StdioServerParameters
 from openai import AsyncOpenAI
-from pathlib import Path
 
 import brute
 import brute.config as config
@@ -85,15 +83,6 @@ async def run_user_loop(
         print(f"\nBot> {response}\n")
 
 
-def _locate_project_root_folder() -> Path:
-    current_folder = Path(__file__).resolve().parent
-    while current_folder != current_folder.parent:
-        if (current_folder / "pyproject.toml").exists():
-            return current_folder
-        current_folder = current_folder.parent
-    raise FileNotFoundError("project root not found.")
-
-
 async def launch_user_loop(
     settings: BruteSettings,
 ) -> None:
@@ -105,7 +94,8 @@ async def launch_user_loop(
     Enters the user prompt loop.
     """
     async with AsyncExitStack() as stack:
-        project_root = _locate_project_root_folder()
+        # TODO: Move to config.config_loader.
+        project_root = config._locate_project_root_folder()
         mcp_cfg_path = project_root / "config" / settings.mcp.mcp_server_config
 
         LOG.info(f"\nbrute config path: {mcp_cfg_path}")
@@ -131,18 +121,8 @@ async def launch_user_loop(
             LOG.info("\nEND OF LINE")
 
 
-# TODO: move to config module
-def _load_settings_from_config_file() -> BruteSettings:
-    project_root_path = _locate_project_root_folder()
-    brute_config_path = project_root_path / config.CONFIG_DIR_NAME / config.CONFIG_FILENAME
-    with open(brute_config_path, "rb") as bcfg:
-        raw_config = tomllib.load(bcfg)
-    settings = config.load_settings(raw_config)
-    return settings
-
-
 def main() -> None:
-    settings = _load_settings_from_config_file()
+    settings = config.load_settings_from_config_file()
 
     # Entrypoint into async
     asyncio.run(launch_user_loop(settings))

@@ -1,3 +1,7 @@
+import tomllib
+
+from pathlib import Path
+
 from .brute_settings import (
     BruteSettings,
     LocalModelsSetting,
@@ -7,6 +11,8 @@ from .brute_settings import (
     PromptsSetting,
     SecretsSetting,
 )
+
+from .config_path_constants import CONFIG_DIR_NAME, CONFIG_FILENAME
 
 
 def load_settings(raw_settings) -> BruteSettings:
@@ -45,3 +51,21 @@ def load_settings(raw_settings) -> BruteSettings:
     )
 
     return brute_settings
+
+
+def _locate_project_root_folder() -> Path:
+    current_folder = Path(__file__).resolve().parent
+    while current_folder != current_folder.parent:
+        if (current_folder / "pyproject.toml").exists():
+            return current_folder
+        current_folder = current_folder.parent
+    raise FileNotFoundError("project root not found.")
+
+
+def load_settings_from_config_file() -> BruteSettings:
+    project_root_path = _locate_project_root_folder()
+    brute_config_path = project_root_path / CONFIG_DIR_NAME / CONFIG_FILENAME
+    with open(brute_config_path, "rb") as bcfg:
+        raw_config = tomllib.load(bcfg)
+    settings = load_settings(raw_config)
+    return settings

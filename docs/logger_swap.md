@@ -70,7 +70,7 @@ Status: ✅ Done.
 * ✅ Swap in NativeLogger in for StdErrLogger. [13, 221, 240, 242]
 
 
-#### 🚧 test_mcp_tools
+#### ✅ test_mcp_tools
 
 ```text
 tests/unit_tests/test_mcp_tools.py
@@ -87,10 +87,10 @@ tests/unit_tests/test_mcp_tools.py
 73:        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), stderr_logger)
 ```
 
-Status: 🚧 In Progress
+Status: ✅ Done.
 
 
-#### stdio_mcp_test_server
+#### 🚧 stdio_mcp_test_server
 
 ```text
 tests/unit_tests/stdio_mcp_test_server.py
@@ -98,6 +98,11 @@ tests/unit_tests/stdio_mcp_test_server.py
 107:            sys.stderr.write(f"{ansi.fg.bright.yellow}[STDIO_TEST_MCP]: {msg}{ansi.reset}\n")
 108:            sys.stderr.flush()
 ```
+
+Status: 🚧 In Progress
+
+* Rip out StdIoMcpTestServer's log() method that logs to STDERR. Nothing internal is currently using it.
+* Remove enable_logging from StdIoMcpTestServer.
 
 
 #### run_command

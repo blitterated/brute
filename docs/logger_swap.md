@@ -90,7 +90,7 @@ tests/unit_tests/test_mcp_tools.py
 Status: ✅ Done.
 
 
-#### 🚧 stdio_mcp_test_server
+#### ✅ stdio_mcp_test_server
 
 ```text
 tests/unit_tests/stdio_mcp_test_server.py
@@ -99,13 +99,13 @@ tests/unit_tests/stdio_mcp_test_server.py
 108:            sys.stderr.flush()
 ```
 
-Status: 🚧 In Progress
+Status: ✅ Done.
 
-* Rip out StdIoMcpTestServer's log() method that logs to STDERR. Nothing internal is currently using it.
-* Remove enable_logging from StdIoMcpTestServer.
+* ✅ Rip out StdIoMcpTestServer's log() method that logs to STDERR. Nothing internal is currently using it.
+* ✅ Remove enable_logging from StdIoMcpTestServer.
 
 
-#### run_command
+#### ❌ run_command
 
 
 ```text
@@ -113,10 +113,14 @@ src/brute/tools/builtins/run_command.py
 56:        output = (result.stdout + result.stderr).strip() or f"(no output, exit code {result.returncode})"
 ```
 
+Status: ❌ Won't Do.
+
+* There's nothing to do here. STDERR usage isn't logging related. It's capturing STDERR from a subprocess.
+
 
 ### Pull StdErrLogger out
 
-Swap out StdErrLogger for NativeLogger.
+❌ Swap out StdErrLogger for NativeLogger in `src/brute/brute.py`.
 
 ```text
 src/brute/brute.py
@@ -124,19 +128,14 @@ src/brute/brute.py
 20:LOG = StdErrLogger()
 ```
 
-Pull StdErrLogger out of this repo into it's own and turn it into a package.
-Maybe pull the `ansi` module in as well.
+❌ Swap out StdErrLogger for NativeLogger in `src/brute/logging/__init__.py`.
 
 ```text
 src/brute/logging/__init__.py
 3:from .stderr_logger import StdErrLogger
 ```
 
-```text
-src/brute/logging/stderr_logger.py
-7:class StdErrLogger(Loggable):
-9:        print(message, file=sys.stderr)
-```
+✅ Just straight up remove this code at this point.
 
 ```text
 tests/conftest.py
@@ -146,6 +145,28 @@ tests/conftest.py
 16:    return StdErrLogger()
 ```
 
+❌ Pull StdErrLogger out of this repo into it's own and turn it into a package.
+❌ Maybe pull the `ansi` module in as well.
+
+```text
+src/brute/logging/stderr_logger.py
+7:class StdErrLogger(Loggable):
+9:        print(message, file=sys.stderr)
+```
+
+Status: ✅ Done, for now.
+
+* ❌ Swap out StdErrLogger for NativeLogger.
+   * ❌ `src/brute/brute.py`
+      * StdErrLogger is stored in the global `LOG` constant in `brute.py`. NativeLogger's constructor requires a `settings` instance. I'd rather convert the code in `brute.py` into a class first to avoid weird context juggling.
+   * ❌ `src/brute/logging/__init__.py`
+      * Can't remove this until I remove the code above.
+* ❌ Pull StdErrLogger out of this repo into it's own and turn it into a package.
+   * Code needs to pulled out of `brute.py` first.
+   * ❌ Maybe pull the `ansi` module in as well.
+      * `ansi` code is needed by `stdio_mcp_test_server` as well
+* ✅ Remove StdErrLogger code from `tests/conftest.py`.
+
 
 ### Needs more investigation
 
@@ -153,3 +174,5 @@ tests/conftest.py
 src/brute/secrets/api_key.py
 40:        raise RuntimeError(f"gopass failed for '{settings.secrets.default_key_path}': {ex.stderr.strip()}") from ex
 ```
+
+Status: 🚧 In Progress

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from brute.config import BruteSettings, load_settings, CONFIG_DIR_NAME, CONFIG_FILENAME
 from brute.logging import Loggable
-from brute.logging import StdErrLogger
+from brute.logging import NativeLogger, StdErrLogger
 
 
 @pytest.fixture
@@ -55,6 +55,14 @@ def stderr_logger() -> Loggable:
     Create and return a logger that dumps to STDERR.
     """
     return StdErrLogger()
+
+
+@pytest.fixture()
+def native_logger(settings) -> Loggable:
+    """
+    Create and return a NativeLogger.
+    """
+    return NativeLogger(settings)
 
 
 @pytest.fixture

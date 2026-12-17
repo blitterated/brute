@@ -2,38 +2,16 @@ import sys # DEBUG
 
 import logging
 
+import brute.logging as brute_logging
+
 from .loggable import Loggable
 from brute.config import BruteSettings
 
-BRUTE_ROOT_LOGGER_NAME = "BruteRootLogger"
 
 class NativeLogger(Loggable):
     def __init__(self, settings: BruteSettings):
-        stream_format  = logging.Formatter("%(asctime)s: %(name)s: %(levelname)s: %(message)s:")
-        stream_handler = logging.StreamHandler()
-
-        log_level      = self._get_log_level_by_name(settings.logging.level)
-        stream_handler.setLevel(log_level)
-
-        self._log: logging.Logger = logging.getLogger(BRUTE_ROOT_LOGGER_NAME)
-        self._log.addHandler(stream_handler)
-
-
-    def _get_log_level_by_name(self, log_level_name: str) -> int:
-        match log_level_name:
-            case "debug":
-                return logging.DEBUG
-            case "info":
-                return logging.INFO
-            case "warning":
-                return logging.WARNING
-            case "error":
-                return logging.ERROR
-            case "critical":
-                return logging.CRITICAL
-            case _:
-                raise ValueError(f"Unrecognized log level: {log_level_name}. Valid values: debug, info, warning, error, or critical.")
-
+        brute_root_logger = brute_logging.get_root_logger(settings)
+        self._log: logging.Logger = brute_root_logger
 
     def log(self, message: str) -> None:
         print(f"NativeLogger: log(): >=>{message}<=<", file=sys.stderr) # DEBUG

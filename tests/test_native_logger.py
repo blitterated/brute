@@ -1,23 +1,14 @@
 import logging
 import pytest
 
-from brute.logging import NativeLogger, BRUTE_ROOT_LOGGER_NAME
+import brute.logging as brute_logging
+
+from brute.config import BruteSettings
 
 
 @pytest.fixture
-def root_logger():
-    logging.basicConfig(
-        level=logging.DEBUG,
-        format='%(asctime)s %(levelname)-9s %(message)s',
-        handlers = [logging.StreamHandler()]
-    )
-
-    return logging.getLogger(BRUTE_ROOT_LOGGER_NAME)
-
-
-@pytest.fixture
-def native_logger(settings):
-    return NativeLogger(settings)
+def native_logger(settings: BruteSettings) -> brute_logging.NativeLogger:
+    return brute_logging.NativeLogger(settings)
 
 
 # caplog is the builtin Pytest fixture used to manipulate and configure Python logging.
@@ -28,7 +19,7 @@ def test_native_logger(caplog, native_logger, settings):
     # That fixture uses the `default_raw_settings` fixture in the same file.
     # Those settings include logging level and root logger name.
     # This `with` block is extra insurance that we're using the log level and logger we expect.
-    with caplog.at_level(logging.DEBUG, logger=BRUTE_ROOT_LOGGER_NAME):
+    with caplog.at_level(logging.DEBUG):
         native_logger.debug("DEBUG level log message")
         native_logger.info("INFO level log message")
         native_logger.warning("WARNING level log message")

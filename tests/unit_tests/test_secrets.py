@@ -88,11 +88,11 @@ class BruteSettingsStub():
 
 
 @pytest.fixture
-def make_brute_settings_stub() -> Callable[[str, str, str], BruteSettingsStub]:
+def make_brute_settings_stub() -> Callable[[str, str, list[str]], BruteSettingsStub]:
     def generate(
         default_key_path: str,
         default_key_env_var: str,
-        default_subproc_command: str,
+        default_subproc_command: list[str],
     ):
         secrets_stub = SecretsSettingStub(default_key_path, default_key_env_var, default_subproc_command)
         settings_stub = BruteSettingsStub(secrets_stub)

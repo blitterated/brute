@@ -1,3 +1,5 @@
+import sys # DEBUG
+
 import asyncio
 import json
 
@@ -94,13 +96,11 @@ async def launch_user_loop(
     Enters the user prompt loop.
     """
     async with AsyncExitStack() as stack:
-        # TODO: Move to config.config_loader.
-        project_root = config._locate_project_root_folder()
-        mcp_cfg_path = project_root / "config" / settings.mcp.mcp_server_config
+        mcp_srvr_cfgs = config.load_mcp_server_config_settings_from_file(settings)
 
-        LOG.info(f"\nbrute config path: {mcp_cfg_path}")
+        print(f"brute_loops: launch_user_loop(): mcp_srvr_cfgs: >=>{mcp_srvr_cfgs}<=<", file=sys.stderr) # DEBUG
 
-        mcp_mgr = McpServerManager(stack, mcp_cfg_path, LOG)
+        mcp_mgr = McpServerManager(stack, mcp_srvr_cfgs, LOG)
         await mcp_mgr.launch_servers()
 
         tool_mgr = ToolManager(LOG)

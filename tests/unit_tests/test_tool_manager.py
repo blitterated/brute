@@ -119,11 +119,11 @@ async def test_list_tools(
         logger_mock: LoggerMock,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
-        generate_mcp_test_config_file: Callable[[str], Path],
+        generate_mcp_test_config: Callable[[str], Path],
 ):
     async with AsyncExitStack() as stack:
         # Arrange
-        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file("reverse"), logger_mock)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config("reverse"), logger_mock)
         await mcp_mgr.launch_servers()
 
         tool_mgr = ToolManager(logger_mock)
@@ -203,17 +203,16 @@ async def test_load_tools_with_mcp(
         native_logger: NativeLogger,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
-        create_mcp_test_config_file: Callable[[dict], Path],
 ):
     async with AsyncExitStack() as stack:
         # Arrange
-        test_mcp_cfg = create_mcp_test_config_file({
+        test_mcp_cfg = {
             "mcpServers": {
                 "time":      { "command": "uvx", "args": [ "mcp-server-time"    ] },
                 "fetch":     { "command": "uvx", "args": [ "mcp-server-fetch"   ] },
                 "testbench": { "command": "uvx", "args": [ "mcp-testbench", "serve" ] },
             }
-        })
+        }
 
         expected_time_tools      = ['get_current_time', 'convert_time', 'get_time_ago']
         expected_fetch_tools     = ['fetch']
@@ -304,13 +303,13 @@ async def test_schemas_property(
         logger_mock: LoggerMock,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
-        generate_mcp_test_config_file: Callable[[str], Path],
+        generate_mcp_test_config: Callable[[str], Path],
 ):
     async with AsyncExitStack() as stack:
         # Arrange
         test_tool_name = "reverse"
 
-        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(test_tool_name), logger_mock)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config(test_tool_name), logger_mock)
         await mcp_mgr.launch_servers()
 
         tool_mgr = ToolManager(logger_mock)
@@ -346,13 +345,13 @@ async def test_builtin_tools_property(
         logger_mock: LoggerMock,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
-        generate_mcp_test_config_file: Callable[[str], Path],
+        generate_mcp_test_config: Callable[[str], Path],
 ):
     async with AsyncExitStack() as stack:
         # Arrange
         test_tool_name = "reverse"
 
-        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(test_tool_name), logger_mock)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config(test_tool_name), logger_mock)
         await mcp_mgr.launch_servers()
 
         tool_mgr = ToolManager(logger_mock)
@@ -378,13 +377,13 @@ async def test_mcp_tools_property(
         logger_mock: LoggerMock,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
-        generate_mcp_test_config_file: Callable[[str], Path],
+        generate_mcp_test_config: Callable[[str], Path],
 ):
     async with AsyncExitStack() as stack:
         # Arrange
         test_tool_name = "reverse"
 
-        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(test_tool_name), logger_mock)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config(test_tool_name), logger_mock)
 
         await mcp_mgr.launch_servers()
 

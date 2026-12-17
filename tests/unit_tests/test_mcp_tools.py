@@ -1,3 +1,5 @@
+import sys # DEBUG
+
 import asyncio
 import json
 import pytest
@@ -13,18 +15,47 @@ from brute.tools.mcp import McpServerManager
 from .stdio_mcp_test_server import StdIoMcpTestServer
 
 
-mcp_server_name = "reverse"
-mcp_tool_names  = ["reverse", "rot13"]
+MCP_SERVER_NAME = "reverse"
+
+
+# brute_loops: launch_user_loop(): mcp_srvr_cfgs:
+#
+# {
+#     'time': {'command': 'uvx', 'args': ['mcp-server-time']},
+#     'fetch': {'command': 'uvx', 'args': ['mcp-server-fetch']},
+#     'testbench': {'command': 'uvx', 'args': ['mcp-testbench', 'serve']}
+# }
+#
+# test_mcp_stack(): mcp_test_cfg:
+#
+# {
+#     'mcpServers': {
+#         'reverse': {'command': 'uv', 'args': ['run', 'tests/unit_tests/stdio_mcp_test_server.py']}
+#     }
+# }
+#
+# generate_mcp_test_config(): mcp_server_configs:
+#
+# {
+#     'mcpServers': {
+#         'reverse': {'command': 'uv', 'args': ['run', 'tests/unit_tests/stdio_mcp_test_server.py']}
+#      }
+# }
+
 
 
 @pytest.mark.asyncio
-async def test_mcp_stack(generate_mcp_test_config_file, native_logger):
+async def test_mcp_stack(generate_mcp_test_config, native_logger):
     async with AsyncExitStack() as stack:
         # Arrange
         tool_arguments = { "aString": "Pack my box with five dozen liquor jugs!" }
         expected_mcp_tool_response = "!sguj rouqil nezod evif htiw xob ym kcaP"
 
-        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), native_logger)
+        mcp_srvr_cfgs = generate_mcp_test_config(MCP_SERVER_NAME)
+        print(f"test_mcp_stack(): mcp_srvr_cfgs: >=>{mcp_srvr_cfgs}<=<", file=sys.stderr) # DEBUG
+        native_logger.debug(f"\ntest_mcp_stack(): mcp_test_cfg: {mcp_srvr_cfgs}")
+
+        mcp_mgr = McpServerManager(stack, mcp_srvr_cfgs, native_logger)
         await mcp_mgr.launch_servers()
 
         tool_mgr = ToolManager(native_logger)
@@ -38,14 +69,14 @@ async def test_mcp_stack(generate_mcp_test_config_file, native_logger):
 
 
 @pytest.mark.asyncio
-async def test_mcp_stack_multiple_calls(generate_mcp_test_config_file, native_logger):
+async def test_mcp_stack_multiple_calls(generate_mcp_test_config, native_logger):
     async with AsyncExitStack() as stack:
         # Arrange
         reverse_tool_arguments    = { "aString": "The five boxing wizards jump quickly." }
         expected_reverse_response = ".ylkciuq pmuj sdraziw gnixob evif ehT"
         expected_rot13_response   = ".lyxpvhd czhw fqenmvj tavkbo rivs ruG"
 
-        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), native_logger)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config(MCP_SERVER_NAME), native_logger)
         await mcp_mgr.launch_servers()
 
         tool_mgr = ToolManager(native_logger)
@@ -65,11 +96,11 @@ async def test_mcp_stack_multiple_calls(generate_mcp_test_config_file, native_lo
 
 
 @pytest.mark.asyncio
-async def test_tools_property(generate_mcp_test_config_file, native_logger):
+async def test_tools_property(generate_mcp_test_config, native_logger):
     async with AsyncExitStack() as stack:
         # Arrange
         expected_mcp_tools = [StdIoMcpTestServer.reverse_tool_name, StdIoMcpTestServer.rot13_tool_name]
-        mcp_mgr = McpServerManager(stack, generate_mcp_test_config_file(mcp_server_name), native_logger)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config(MCP_SERVER_NAME), native_logger)
         await mcp_mgr.launch_servers()
 
         # Act

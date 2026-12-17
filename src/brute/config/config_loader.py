@@ -1,3 +1,6 @@
+import sys # DEBUG
+
+import json
 import tomllib
 
 from pathlib import Path
@@ -15,7 +18,7 @@ from .brute_settings import (
 from .config_path_constants import CONFIG_DIR_NAME, CONFIG_FILENAME
 
 
-def load_settings(raw_settings) -> BruteSettings:
+def load_settings(raw_settings: dict) -> BruteSettings:
     system_prompt: str = raw_settings["Prompts"]["system"]
     prompts = PromptsSetting(system=system_prompt)
 
@@ -69,3 +72,21 @@ def load_settings_from_config_file() -> BruteSettings:
         raw_config = tomllib.load(bcfg)
     settings = load_settings(raw_config)
     return settings
+
+
+# TODO: Delete this code once MCP is passing and working again.
+#def load_mcp_server_config_settings(mcp_cfg_json: str) -> dict:
+#    mcp_cfgs: dict      = json.loads(mcp_cfg_json)
+#    mcp_srvr_cfgs: dict = mcp_cfgs["mcpServers"]
+#    return mcp_srvr_cfgs
+
+
+def load_mcp_server_config_settings_from_file(settings: BruteSettings) -> dict:
+    project_root: Path  = _locate_project_root_folder()
+    mcp_cfg_path: Path  = project_root / CONFIG_DIR_NAME / settings.mcp.mcp_server_config
+    mcp_cfg_json: str   = mcp_cfg_path.read_text(encoding="utf-8")
+    mcp_srvr_cfgs: dict = json.loads(mcp_cfg_json)
+
+    print(f"config_loader: load_mcp_server_config_settings_from_file(): mcp_srvr_cfgs: >=>{mcp_srvr_cfgs}<=<", file=sys.stderr) # DEBUG
+
+    return mcp_srvr_cfgs

@@ -1,7 +1,8 @@
+import sys # DEBUG
+
 import logging
 
 from .loggable import Loggable
-#from ..ansi import ansi
 from brute.config import BruteSettings
 
 BRUTE_ROOT_LOGGER_NAME = "BruteRootLogger"
@@ -35,19 +36,25 @@ class NativeLogger(Loggable):
 
 
     def log(self, message: str) -> None:
+        print(f"NativeLogger: log(): >=>{message}<=<", file=sys.stderr) # DEBUG
         self.info(message)
 
     def debug(self, message: str) -> None:
+        print(f"NativeLogger: debug(): >=>{message}<=<", file=sys.stderr) # DEBUG
         self._log.debug(message)
 
     def info(self, message: str) -> None:
+        print(f"NativeLogger: info(): >=>{message}<=<", file=sys.stderr) # DEBUG
         self._log.info(message)
 
     def warning(self, message: str) -> None:
+        print(f"NativeLogger: warning(): >=>{message}<=<", file=sys.stderr) # DEBUG
         self._log.warning(message)
 
     def error(self, message: str) -> None:
+        print(f"NativeLogger: error(): >=>{message}<=<", file=sys.stderr) # DEBUG
         self._log.error(message)
 
     def critical(self, message: str) -> None:
+        print(f"NativeLogger: critical(): >=>{message}<=<", file=sys.stderr) # DEBUG
         self._log.critical(message)

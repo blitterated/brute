@@ -1,3 +1,5 @@
+import sys # DEBUG
+
 import asyncio
 import json
 
@@ -17,16 +19,13 @@ from .mcp_tool import McpTool
 
 
 class McpServerManager(LoadableTools):
-    def __init__(self, stack: AsyncExitStack, mcp_cfg_path: Path, log: Loggable):
+    def __init__(self, stack: AsyncExitStack, mcp_server_config: dict, log: Loggable):
         self._stack: AsyncExitStack = stack
         self._log: Loggable = log
-
-        mcp_cfg_json: str   = mcp_cfg_path.read_text(encoding="utf-8")
-        mcp_cfgs: dict      = json.loads(mcp_cfg_json)
-        mcp_srvr_cfgs: dict = mcp_cfgs["mcpServers"]
-        self._mcp_configs: dict = mcp_srvr_cfgs
-
+        self._mcp_server_config: dict = mcp_server_config
         self._mcp_tools: list[McpTool] = []
+
+        print(f"McpServerManager: init():_mcp_server_config(): mcp_srvr_cfgs: >=>{self._mcp_server_config}<=<", file=sys.stderr) # DEBUG
 
 
     @property
@@ -49,6 +48,32 @@ class McpServerManager(LoadableTools):
                 "parameters": tool.input_schema,
             },
         }
+
+    def _extract_mcp_server_configs(self) -> dict:
+        mcp_servers_key = "mcpServers"
+
+        # TODO: cover with test
+        if len(self._mcp_server_config) < 1:
+            print("McpServerManager: _extract_mcp_server_configs(): WARNING: mcp_servers.json is empty.") # DEBUG
+            self._log.warning("WARNING: mcp_servers.json is empty.")
+            return {}
+
+        # TODO: cover with test
+        if mcp_servers_key not in self._mcp_server_config:
+            print(f"McpServerManager: _extract_mcp_server_configs(): WARNING: mcp_servers.json is missing the \"{mcp_servers_key}\" key.") # DEBUG
+            self._log.warning(f"WARNING: mcp_servers.json is missing the \"{mcp_servers_key}\" key.")
+            return {}
+
+        mcp_server_configs = self._mcp_server_config["mcpServers"]
+
+        # TODO: cover with test
+        if len(mcp_server_configs) < 1:
+            print(f"McpServerManager: _extract_mcp_server_configs(): WARNING: the \"{mcp_servers_key}\" in mcp_servers.json is empty.") # DEBUG
+            self._log.warning(f"WARNING: the \"{mcp_servers_key}\" in mcp_servers.json is empty.")
+            return mcp_server_configs
+
+        return mcp_server_configs
+
 
     def _get_server_params_from_spec(self, spec: dict) -> StdioServerParameters:
         """
@@ -73,10 +98,9 @@ class McpServerManager(LoadableTools):
         """
         Read in mcpServers.json config, fetch tool schemas, and launch each MCP server.
         """
-        if len(self._mcp_configs) < 1:
-            self._log.warning("WARNING: mcpServers.json is empty.")
+        mcp_server_configs = self._extract_mcp_server_configs()
 
-        for server, spec in self._mcp_configs.items():
+        for server, spec in self._mcp_server_config["mcpServers"].items():
             params = self._get_server_params_from_spec(spec)
 
             # Start the MCP server and capture its session instance.

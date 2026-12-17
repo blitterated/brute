@@ -188,7 +188,9 @@ TODO:
 * ✅ Make imports in `brute.config.config_loader.py` explicit with `from ... import ...`.
 * ✅ Move `_load_settings_from_config_file()` and `_locate_project_root_folder()` from `brute.py` to `brute.config.config_loader.py`.
 * 🚧 Move `mcp_server_config` loading code from `brute.py::launch_user_loop()` to `brute.config.config_loader`.
+* Figure out why `test_mcp_tools.py` log messages are no longer showing.
 * Convert `brute.py` from a script to a class.
+   * brute needs to manage a logger instance, but that's not necessary with Python's `logging` module.
 * Swap out StdErrLogger for NativeLogger.
    * `src/brute/brute.py`
       * StdErrLogger is stored in the global `LOG` constant in `brute.py`. NativeLogger's constructor requires a `settings` instance. I'd rather convert the code in `brute.py` into a class first to avoid weird context juggling.
@@ -198,5 +200,3 @@ TODO:
    * Code needs to pulled out of `brute.py` first.
    * Maybe pull the `ansi` module in as well.
       * `ansi` code is needed by `stdio_mcp_test_server` as well
-* Figure out why `test_mcp_tools.py` log messages are no longer showing.
-

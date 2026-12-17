@@ -193,6 +193,7 @@ TODO:
       * StdErrLogger is stored in the global `LOG` constant in `brute.py`. NativeLogger's constructor requires a `settings` instance. I'd rather convert the code in `brute.py` into a class first to avoid weird context juggling.
    * `src/brute/logging/__init__.py`
       * Can't remove this until I remove the code above.
+* ✅ Remove "root" and "ROOT" references in logging names.
 * Figure out why `test_mcp_tools.py` log messages are no longer showing.
 * Enable async logging using QueueHandler and QueueListener.
 * Convert `brute.py` from a script to a class.

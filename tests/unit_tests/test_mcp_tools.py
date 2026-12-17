@@ -18,32 +18,6 @@ from .stdio_mcp_test_server import StdIoMcpTestServer
 MCP_SERVER_NAME = "reverse"
 
 
-# brute_loops: launch_user_loop(): mcp_srvr_cfgs:
-#
-# {
-#     'time': {'command': 'uvx', 'args': ['mcp-server-time']},
-#     'fetch': {'command': 'uvx', 'args': ['mcp-server-fetch']},
-#     'testbench': {'command': 'uvx', 'args': ['mcp-testbench', 'serve']}
-# }
-#
-# test_mcp_stack(): mcp_test_cfg:
-#
-# {
-#     'mcpServers': {
-#         'reverse': {'command': 'uv', 'args': ['run', 'tests/unit_tests/stdio_mcp_test_server.py']}
-#     }
-# }
-#
-# generate_mcp_test_config(): mcp_server_configs:
-#
-# {
-#     'mcpServers': {
-#         'reverse': {'command': 'uv', 'args': ['run', 'tests/unit_tests/stdio_mcp_test_server.py']}
-#      }
-# }
-
-
-
 @pytest.mark.asyncio
 async def test_mcp_stack(generate_mcp_test_config, native_logger):
     async with AsyncExitStack() as stack:

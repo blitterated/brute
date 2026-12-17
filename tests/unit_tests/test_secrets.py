@@ -103,12 +103,10 @@ def make_brute_settings_stub() -> Callable[[str, str, str], BruteSettingsStub]:
 
 def test_get_key_from_env(monkeypatch, make_brute_settings_stub):
     # Arrange
-#    rnd_env_var_name = f"{settings_stub.secrets.default_key_env_var}_{''.join(random.choices('0123456789ABCDEF', k=16))}"
     rnd_env_var_name = f"{TEST_KEY_ENV_VAR}_{''.join(random.choices('0123456789ABCDEF', k=16))}"
     expected_secret = "password123"
 
     # Arrange: use the randomized env var name
-#    monkeypatch.setattr(api_key, 'DEFAULT_KEY_ENV_VAR', rnd_env_var_name)
     settings_stub = make_brute_settings_stub(
         default_key_path=TEST_KEY_PATH,
         default_key_env_var=rnd_env_var_name,
@@ -138,8 +136,6 @@ def test_get_key_with_subproc_command(monkeypatch, hide_api_key_env_var, make_br
     # The default subproc command calls out to gopass
     test_subproc_command = ['python3', '-c', 'import sys; print(sys.argv[1])', expected_secret]
 
-#    monkeypatch.setattr(api_key, 'DEFAULT_KEY_PATH', test_key)
-#    monkeypatch.setattr(api_key, 'DEFAULT_SUBPROC_COMMAND', test_subproc_command)
     settings_stub = make_brute_settings_stub(
         default_key_path=test_key,
         default_key_env_var=TEST_KEY_ENV_VAR,
@@ -157,7 +153,6 @@ def test_get_key_throws_ex_with_bad_key(monkeypatch, hide_api_key_env_var, make_
     bad_key = "/i/am/a/bad/key"
     expected_msg = f"gopass failed for '{bad_key}'"
 
-#    monkeypatch.setattr(api_key, 'DEFAULT_KEY_PATH', bad_key)
     settings_stub = make_brute_settings_stub(
         default_key_path=bad_key,
         default_key_env_var=TEST_KEY_ENV_VAR,

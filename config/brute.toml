@@ -27,7 +27,6 @@ mcp_server_config = "mcp_servers.json"
 
 [Model_Client]
 base_url = "http://127.0.0.1:8000/v1"
-#api_key = ""
 
 
 [Secrets]

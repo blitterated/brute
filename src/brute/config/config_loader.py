@@ -74,13 +74,6 @@ def load_settings_from_config_file() -> BruteSettings:
     return settings
 
 
-# TODO: Delete this code once MCP is passing and working again.
-#def load_mcp_server_config_settings(mcp_cfg_json: str) -> dict:
-#    mcp_cfgs: dict      = json.loads(mcp_cfg_json)
-#    mcp_srvr_cfgs: dict = mcp_cfgs["mcpServers"]
-#    return mcp_srvr_cfgs
-
-
 def load_mcp_server_config_settings_from_file(settings: BruteSettings) -> dict:
     project_root: Path  = _locate_project_root_folder()
     mcp_cfg_path: Path  = project_root / CONFIG_DIR_NAME / settings.mcp.mcp_server_config

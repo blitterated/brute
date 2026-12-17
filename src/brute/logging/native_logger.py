@@ -10,8 +10,8 @@ from brute.config import BruteSettings
 
 class NativeLogger(Loggable):
     def __init__(self, settings: BruteSettings):
-        brute_root_logger = brute_logging.get_root_logger(settings)
-        self._log: logging.Logger = brute_root_logger
+        brute_logger = brute_logging.get_brute_logger(settings)
+        self._log: logging.Logger = brute_logger
 
     def log(self, message: str) -> None:
         print(f"NativeLogger: log(): >=>{message}<=<", file=sys.stderr) # DEBUG

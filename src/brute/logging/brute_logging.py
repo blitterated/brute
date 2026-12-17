@@ -4,7 +4,7 @@ import sys
 from brute.config import BruteSettings
 
 
-BRUTE_ROOT_LOGGER_NAME = "BruteRootLogger"
+BRUTE_LOGGER_NAME = "BruteRootLogger"
 
 
 def _get_log_level_by_name(log_level_name: str) -> int:
@@ -29,7 +29,7 @@ def _get_log_level_by_name(log_level_name: str) -> int:
             return logging.DEBUG
 
 
-def get_root_logger(settings: BruteSettings) -> logging.Logger:
+def get_brute_logger(settings: BruteSettings) -> logging.Logger:
     stream_handler = logging.StreamHandler()
 
     log_level = _get_log_level_by_name(settings.logging.level)
@@ -38,7 +38,7 @@ def get_root_logger(settings: BruteSettings) -> logging.Logger:
     formatter = logging.Formatter("%(asctime)s: %(name)s: %(levelname)s: %(message)s:")
     stream_handler.setFormatter(formatter)
 
-    brute_logger = logging.getLogger(BRUTE_ROOT_LOGGER_NAME)
+    brute_logger = logging.getLogger(BRUTE_LOGGER_NAME)
     brute_logger.addHandler(stream_handler)
 
     return brute_logger

@@ -14,20 +14,21 @@ I'm only adding features as I need them. There's still some essential functional
 
 ## Functionality Available
 
-* Agentic loop
-* Uses OpenAI API
-* Tool calls to python functions in brute source code:
+* Tool calls to built in python functions:
     * list files
     * read files
     * write files
     * run bash commands
 * STDIO MCP tools
+* Uses OpenAI Client API
 * Speaks `gopass` for secret management
+* Logging with Python `logging` module
+* TOML configuration
 
 
 ## Run brute
 
-Get brutal by running the following in the project's root directory:
+Get brutalized by running the following in the project's root directory:
 
 ```sh
 uv run brute

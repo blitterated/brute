@@ -1,44 +1,50 @@
 import logging
+import logging.config
 import sys
 
 from brute.config import BruteSettings
 
 
-BRUTE_LOGGER_NAME = "BruteRootLogger"
+BRUTE_LOGGER_NAME   = "BruteRootLogger"
+BRUTE_LOG_FILE_NAME = "brute.log"
+LOGGING_CONFIGURED  = False
 
 
-def _get_log_level_by_name(log_level_name: str) -> int:
-    match log_level_name:
-        case "debug":
-            return logging.DEBUG
-        case "info":
-            return logging.INFO
-        case "warning":
-            return logging.WARNING
-        case "error":
-            return logging.ERROR
-        case "critical":
-            return logging.CRITICAL
-        case _:
-            warning_msg = "\n".join((
-                f"brute_logging.py::_get_log_level_by_name(): Unrecognized log level: {log_level_name}.",
-                "Valid values: debug, info, warning, error, or critical.",
-                "Defaulting to DEBUG.",
-            ))
-            print(warning_msg, file=sys.stderr)
-            return logging.DEBUG
+DEFAULT_LOGGING_CONFIG = {
+    "version": 1,
+    "formatters": {
+        "default": {
+            "format": "%(asctime)s: %(name)s: %(levelname)s: %(message)s:",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "default",
+        },
+        "file": {
+            "class": "logging.FileHandler",
+            "filename": BRUTE_LOG_FILE_NAME,
+            "formatter": "default",
+        },
+    },
+    "loggers": {
+        BRUTE_LOGGER_NAME: {
+            "level": "DEBUG",
+            "handlers": ["file"],
+            "propagate": False,
+        },
+    },
+}
 
 
-def get_brute_logger(settings: BruteSettings) -> logging.Logger:
-    stream_handler = logging.StreamHandler()
+def configure_logging():
+    logging.config.dictConfig(DEFAULT_LOGGING_CONFIG)
+    LOGGING_CONFIGURED = True
 
-    log_level = _get_log_level_by_name(settings.logging.level)
-    stream_handler.setLevel(log_level)
 
-    formatter = logging.Formatter("%(asctime)s: %(name)s: %(levelname)s: %(message)s:")
-    stream_handler.setFormatter(formatter)
+def get_brute_logger() -> logging.Logger:
+    if not LOGGING_CONFIGURED:
+        configure_logging()
 
-    brute_logger = logging.getLogger(BRUTE_LOGGER_NAME)
-    brute_logger.addHandler(stream_handler)
-
-    return brute_logger
+    return logging.getLogger(BRUTE_LOGGER_NAME)

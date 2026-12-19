@@ -17,10 +17,6 @@ list = [
 default = "Qwen3.5-9B-MLX-8bit"
 
 
-[Logging]
-level = "debug"
-
-
 [MCP]
 mcp_server_config = "mcp_servers.json"
 

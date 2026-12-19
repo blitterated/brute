@@ -10,10 +10,6 @@ class LocalModelsSetting:
     default: str
 
 @dataclass()
-class LoggingSetting:
-    level: str
-
-@dataclass()
 class McpSetting:
     mcp_server_config: str
 
@@ -32,7 +28,6 @@ class SecretsSetting:
 class BruteSettings():
     prompts: PromptsSetting
     local_models: LocalModelsSetting
-    logging: LoggingSetting
     mcp: McpSetting
     model_client: ModelClientSetting
     secrets: SecretsSetting

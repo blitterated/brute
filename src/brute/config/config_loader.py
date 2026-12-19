@@ -8,7 +8,6 @@ from pathlib import Path
 from .brute_settings import (
     BruteSettings,
     LocalModelsSetting,
-    LoggingSetting,
     McpSetting,
     ModelClientSetting,
     PromptsSetting,
@@ -25,9 +24,6 @@ def load_settings(raw_settings: dict) -> BruteSettings:
     model_list: list[str] = raw_settings["Local_Models"]["list"]
     default: str = raw_settings["Local_Models"]["default"]
     local_models = LocalModelsSetting(list=model_list, default=default)
-
-    log_level: str = raw_settings["Logging"]["level"]
-    logging = LoggingSetting(level=log_level)
 
     mcp_svr_cfg: str = raw_settings["MCP"]["mcp_server_config"]
     mcp = McpSetting(mcp_server_config=mcp_svr_cfg)
@@ -47,7 +43,6 @@ def load_settings(raw_settings: dict) -> BruteSettings:
     brute_settings = BruteSettings(
         prompts=prompts,
         local_models=local_models,
-        logging=logging,
         mcp=mcp,
         model_client=model_client,
         secrets=secrets,

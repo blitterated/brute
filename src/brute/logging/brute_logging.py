@@ -21,7 +21,7 @@ def _get_log_level_by_name(log_level_name: str) -> int:
             return logging.CRITICAL
         case _:
             warning_msg = "\n".join((
-                f"brute_logging.py:: _get_log_level_by_name: Unrecognized log level: {log_level_name}.",
+                f"brute_logging.py::_get_log_level_by_name(): Unrecognized log level: {log_level_name}.",
                 "Valid values: debug, info, warning, error, or critical.",
                 "Defaulting to DEBUG.",
             ))

@@ -1,15 +1,12 @@
 import sys # DEBUG
 
 import asyncio
-#import json
 import pytest
-#import re
 
 from collections.abc import Callable
 from contextlib import AsyncExitStack
 from logging import Logger
 from mcp import ClientSession, StdioServerParameters
-#from pathlib import Path
 
 
 from brute.tools import ToolManager
@@ -32,8 +29,10 @@ async def test_mcp_stack(
         expected_mcp_tool_response = "!sguj rouqil nezod evif htiw xob ym kcaP"
 
         mcp_srvr_cfgs = generate_mcp_test_config(MCP_SERVER_NAME)
-        print(f"test_mcp_stack(): mcp_srvr_cfgs: >=>{mcp_srvr_cfgs}<=<", file=sys.stderr) # DEBUG
-        brute_logger.debug(f"\ntest_mcp_stack(): mcp_test_cfg: {mcp_srvr_cfgs}")
+
+        debug_msg = f"test_mcp_stack(): mcp_srvr_cfgs: >=>{mcp_srvr_cfgs}<=<" # DEBUG
+        print(debug_msg, file=sys.stderr) # DEBUG
+        brute_logger.debug(debug_msg) # DEBUG
 
         mcp_mgr = McpServerManager(stack, mcp_srvr_cfgs)
         await mcp_mgr.launch_servers()
@@ -70,8 +69,13 @@ async def test_mcp_stack_multiple_calls(
         rot13_tool_arguments   = { "aString": found_reverse_response }
         found_rot13_response   = await tool_mgr.call(StdIoMcpTestServer.rot13_tool_name, rot13_tool_arguments)
 
-        brute_logger.debug(f"\ntest_mcp_stack_multiple_calls(): found_reverse_response: {found_reverse_response}")
-        brute_logger.debug(f"test_mcp_stack_multiple_calls(): found_rot13_response:   {found_rot13_response}")
+        debug_msg = f"test_mcp_stack_multiple_calls(): found_reverse_response: {found_reverse_response}" # DEBUG
+        print(debug_msg, file=sys.stderr) # DEBUG
+        brute_logger.debug(debug_msg) # DEBUG
+
+        debug_msg = f"test_mcp_stack_multiple_calls(): found_rot13_response:   {found_rot13_response}" # DEBUG
+        print(debug_msg, file=sys.stderr) # DEBUG
+        brute_logger.debug(debug_msg) # DEBUG
 
         # Assert
         assert found_reverse_response == expected_reverse_response

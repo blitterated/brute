@@ -3,7 +3,7 @@ import re
 
 from collections.abc import Callable
 from pathlib import Path
-
+from .conftest import ExpectedFile
 
 import builtins
 import brute.tools.builtins as btools
@@ -72,7 +72,7 @@ def test_read_file_throws_ex_with_bad_path():
 # write_file()
 
 
-def test_write_file(generate_expected_markdown_file: ExpectedFile):
+def test_write_file(generate_expected_markdown_file: Callable[[str, bool], ExpectedFile]):
     expected_file = generate_expected_markdown_file(file_name="turnip", create=False)
     expected_response = f"Saved {expected_file.full_path} ({len (expected_file.content)} characters)"
 
@@ -85,7 +85,7 @@ def test_write_file(generate_expected_markdown_file: ExpectedFile):
 
 
 @pytest.mark.asyncio
-async def test_run_write_file(generate_expected_markdown_file: ExpectedFile):
+async def test_run_write_file(generate_expected_markdown_file: Callable[[str, bool], ExpectedFile]):
     expected_file = generate_expected_markdown_file(file_name="turnip", create=False)
     expected_response = f"Saved {expected_file.full_path} ({len (expected_file.content)} characters)"
 

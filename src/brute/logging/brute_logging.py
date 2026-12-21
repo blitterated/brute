@@ -2,8 +2,6 @@ import logging
 import logging.config
 import sys
 
-from brute.config import BruteSettings
-
 
 BRUTE_LOGGER_NAME   = "BruteRootLogger"
 BRUTE_LOG_FILE_NAME = "brute.log"

@@ -5,6 +5,7 @@ import pytest
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from logging import Logger
 from pathlib import Path
 from typing import Unpack
 
@@ -49,7 +50,7 @@ def generate_expected_markdown_file(
 
 
 @pytest.fixture()
-def generate_mcp_test_config() -> Callable[[str], dict]:
+def generate_mcp_test_config(brute_logger: Logger) -> Callable[[str], dict]:
     """
     Create config for an mcpServers.json config file.
 
@@ -64,6 +65,9 @@ def generate_mcp_test_config() -> Callable[[str], dict]:
                 "args": [ "run", "tests/unit_tests/stdio_mcp_test_server.py" ],
             }
 
-        print(f"generate_mcp_test_config(): mcp_server_configs: >=>{mcp_server_configs}<=<", file=sys.stderr) # DEBUG
+        debug_msg = f"generate_mcp_test_config(): mcp_server_configs: >=>{mcp_server_configs}<=<" # DEBUG
+        print(debug_msg, file=sys.stderr) # DEBUG
+        brute_logger.debug(debug_msg) # DEBUG
+
         return mcp_server_configs
     return generate

@@ -74,9 +74,6 @@ class BruteSettingsStub():
     def local_models(self) -> bsettings.LocalModelsSetting:
         raise RuntimeError(f"BruteSettingsStub.local_models was called")
     @property
-    def logging(self) -> bsettings.LoggingSetting:
-        raise RuntimeError(f"BruteSettingsStub.logging was called")
-    @property
     def mcp(self) -> bsettings.McpSetting:
         raise RuntimeError(f"BruteSettingsStub.mcp was called")
     @property

@@ -23,7 +23,6 @@ class SecretsSetting:
     default_key_env_var: str
     default_subproc_command: list[str]
 
-
 @dataclass()
 class BruteSettings():
     prompts: PromptsSetting

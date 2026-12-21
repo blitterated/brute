@@ -2,6 +2,7 @@ import sys # DEBUG
 
 import asyncio
 import json
+import logging
 
 from collections.abc import Sequence
 from copy import copy
@@ -10,29 +11,31 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from pathlib import Path
 
-import brute
-
+from ...logging import get_brute_logger
 from ..callable_tool import CallableTool
-from ...logging import Loggable
 from ..loadable_tools import LoadableTools
 from .mcp_tool import McpTool
 
 
 class McpServerManager(LoadableTools):
-    def __init__(self, stack: AsyncExitStack, mcp_server_config: dict, log: Loggable):
-        self._stack: AsyncExitStack = stack
-        self._log: Loggable = log
-        self._mcp_server_config: dict = mcp_server_config
+    def __init__(self, stack: AsyncExitStack, mcp_server_config: dict):
+        self._stack: AsyncExitStack    = stack
+        self._log: logging.Logger      = get_brute_logger()
+        self._mcp_server_config: dict  = self._extract_mcp_server_configs(mcp_server_config)
         self._mcp_tools: list[McpTool] = []
 
-        print(f"McpServerManager: init():_mcp_server_config(): mcp_srvr_cfgs: >=>{self._mcp_server_config}<=<", file=sys.stderr) # DEBUG
+        print(f"McpServerManager: init(): _mcp_server_config(): mcp_srvr_cfgs: >=>{self._mcp_server_config}<=<", file=sys.stderr) # DEBUG
 
 
+    # LoadableTools.tools -> Sequence[CallableTool]
     @property
     def tools(self) -> Sequence[CallableTool]:
         """
         Return a shallow copy list of tools managed by McpServerManager instance.
         """
+
+        print(f"McpServerManager: tools: _mcp_tools: >=>{self._mcp_tools}<=<", file=sys.stderr) # DEBUG
+
         return copy(self._mcp_tools)
 
 
@@ -49,22 +52,22 @@ class McpServerManager(LoadableTools):
             },
         }
 
-    def _extract_mcp_server_configs(self) -> dict:
+    def _extract_mcp_server_configs(self, mcp_server_config: dict) -> dict:
         mcp_servers_key = "mcpServers"
 
         # TODO: cover with test
-        if len(self._mcp_server_config) < 1:
+        if len(mcp_server_config) < 1:
             print("McpServerManager: _extract_mcp_server_configs(): WARNING: mcp_servers.json is empty.") # DEBUG
             self._log.warning("WARNING: mcp_servers.json is empty.")
             return {}
 
         # TODO: cover with test
-        if mcp_servers_key not in self._mcp_server_config:
+        if mcp_servers_key not in mcp_server_config:
             print(f"McpServerManager: _extract_mcp_server_configs(): WARNING: mcp_servers.json is missing the \"{mcp_servers_key}\" key.") # DEBUG
             self._log.warning(f"WARNING: mcp_servers.json is missing the \"{mcp_servers_key}\" key.")
             return {}
 
-        mcp_server_configs = self._mcp_server_config["mcpServers"]
+        mcp_server_configs = mcp_server_config["mcpServers"]
 
         # TODO: cover with test
         if len(mcp_server_configs) < 1:
@@ -98,9 +101,7 @@ class McpServerManager(LoadableTools):
         """
         Read in mcpServers.json config, fetch tool schemas, and launch each MCP server.
         """
-        mcp_server_configs = self._extract_mcp_server_configs()
-
-        for server, spec in self._mcp_server_config["mcpServers"].items():
+        for server, spec in self._mcp_server_config.items():
             params = self._get_server_params_from_spec(spec)
 
             # Start the MCP server and capture its session instance.

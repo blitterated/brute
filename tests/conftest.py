@@ -1,11 +1,11 @@
+import logging
 import pytest
 
 from collections.abc import Callable
 from pathlib import Path
 
 from brute.config import BruteSettings, load_settings, CONFIG_DIR_NAME, CONFIG_FILENAME
-from brute.logging import Loggable
-from brute.logging import NativeLogger
+from brute.logging import get_brute_logger
 
 
 @pytest.fixture
@@ -22,9 +22,6 @@ def default_raw_settings():
                 "Qwen3.8-27B-8bit"
             ],
             "default": "Qwen3.5-9B-MLX-8bit"
-        },
-        "Logging": {
-            "level": "debug"
         },
         "MCP": {
             "mcp_server_config": "mcp_servers.json"
@@ -50,11 +47,11 @@ def settings(default_raw_settings) -> BruteSettings:
 
 
 @pytest.fixture()
-def native_logger(settings) -> Loggable:
+def brute_logger(settings) -> logging.Logger:
     """
-    Create and return a NativeLogger.
+    Get a logger with the brute configuration.
     """
-    return NativeLogger(settings)
+    return get_brute_logger()
 
 
 @pytest.fixture

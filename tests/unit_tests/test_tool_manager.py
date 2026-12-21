@@ -1,16 +1,15 @@
+import sys # DEBUG
 import builtins
 import pytest
 import re
-import sys
 
 from collections.abc import Callable
 from collections.abc import Sequence
 from contextlib import AsyncExitStack
-from pathlib import Path
+from logging import Logger
 
 import brute.tools.builtins as btools
 
-from brute.logging import Loggable, NativeLogger
 from brute.tools import CallableTool, LoadableTools, ToolManager
 from brute.tools.mcp import McpServerManager
 
@@ -19,40 +18,24 @@ from brute.tools.mcp import McpServerManager
 # Mocks and Stubs                                          #
 ############################################################
 
-class LoggerMock(Loggable):
-    def __init__(self):
-        self.messages: list[tuple[str, str]] = []
-
-    def debug(self, message: str) -> None:
-        self.messages.append( ("debug", message) )
-
-    def info(self, message: str) -> None:
-        self.messages.append( ("info", message) )
-
-    def warning(self, message: str) -> None:
-        self.messages.append( ("warning", message) )
-
-    def error(self, message: str) -> None:
-        self.messages.append( ("error", message) )
-
-    def critical(self, message: str) -> None:
-        self.messages.append( ("critical", message) )
-
-    def log(self, message: str) -> None:
-        self.messages.append( ("log", message) )
-
-
 class ToolMock(CallableTool):
     def __init__(self):
+        # Treat these as public properties specific to ToolMock.
         self.found_args: list[dict] = []
         self.param_name: str = "airhose"
         self.canned_response: str = "His airhose broke"
+
+        # ToolMock.run_implementation holds a default lambda that returns the value in ToolMock.canned_response.
+        # It's literally the implementation called by run() below, which fulfills part of the CallableTool protocol.
+        # A test can also provide a different lambda that matches the Callable[[], str] signature.
         self.run_implementation: Callable[[], str] = lambda: self.canned_response
 
+    # CallableTool.routing_name
     @property
     def routing_name(self) -> str:
         return "mock_lobster"
 
+    # CallableTool.schema
     @property
     def schema(self) -> dict:
         return {
@@ -73,6 +56,7 @@ class ToolMock(CallableTool):
             },
         }
 
+    # CallableTool.run()
     async def run(self, args: dict) -> str:
         self.found_args.append(args)
         return self.run_implementation()
@@ -94,11 +78,6 @@ class LoadableToolsStub(LoadableTools):
 ############################################################
 
 @pytest.fixture
-def logger_mock() -> LoggerMock:
-    return LoggerMock()
-
-
-@pytest.fixture
 def tool_mock() -> ToolMock:
     return ToolMock()
 
@@ -116,17 +95,17 @@ def loadable_tools_stub() -> LoadableToolsStub:
 
 @pytest.mark.asyncio
 async def test_list_tools(
-        logger_mock: LoggerMock,
+        brute_logger: Logger,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
-        generate_mcp_test_config: Callable[[str], Path],
+        generate_mcp_test_config: Callable[[str], dict],
 ):
     async with AsyncExitStack() as stack:
         # Arrange
-        mcp_mgr = McpServerManager(stack, generate_mcp_test_config("reverse"), logger_mock)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config("reverse"))
         await mcp_mgr.launch_servers()
 
-        tool_mgr = ToolManager(logger_mock)
+        tool_mgr = ToolManager()
         tool_mgr.load_tools(loadable_tools_stub)
         tool_mgr.load_tools(mcp_mgr)
         tool_mgr.add_tool(tool_mock)
@@ -147,12 +126,15 @@ async def test_list_tools(
 # add_tool() ###############################################
 
 @pytest.mark.asyncio
-async def test_add_tool(logger_mock: LoggerMock, tool_mock: ToolMock):
+async def test_add_tool(
+    brute_logger: Logger,
+    tool_mock: ToolMock
+):
     # Arrange
-    tool_mgr = ToolManager(logger_mock)
+    tool_mgr = ToolManager()
     tool_mgr.add_tool(tool_mock)
 
-    tool_mgr = ToolManager(logger_mock)
+    tool_mgr = ToolManager()
     tool_mgr.add_tool(tool_mock)
 
     tool_args = { tool_mock.param_name: "broke" }
@@ -164,9 +146,12 @@ async def test_add_tool(logger_mock: LoggerMock, tool_mock: ToolMock):
     assert found_result == tool_mock.canned_response
 
 
-def test_add_tool_throws_exception_with_duplicate_key(logger_mock: LoggerMock, tool_mock: ToolMock):
+def test_add_tool_throws_exception_with_duplicate_key(
+    brute_logger: Logger,
+    tool_mock: ToolMock
+):
     expected_msg = f"'{tool_mock.routing_name}' already exists in ToolManager's collection. Remove it first."
-    tool_mgr = ToolManager(logger_mock)
+    tool_mgr = ToolManager()
 
     # Add the tool to the empty ToolManager.
     tool_mgr.add_tool(tool_mock)
@@ -179,11 +164,11 @@ def test_add_tool_throws_exception_with_duplicate_key(logger_mock: LoggerMock, t
 # load_tools() #############################################
 
 def test_load_tools(
-        logger_mock: LoggerMock,
+        brute_logger: Logger,
         loadable_tools_stub: LoadableToolsStub,
 ):
     # Arrange
-    tool_mgr = ToolManager(logger_mock)
+    tool_mgr = ToolManager()
 
     # Act
     tool_mgr.load_tools(loadable_tools_stub)
@@ -200,7 +185,7 @@ def test_load_tools(
 
 @pytest.mark.asyncio
 async def test_load_tools_with_mcp(
-        native_logger: NativeLogger,
+        brute_logger: Logger,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
 ):
@@ -218,9 +203,11 @@ async def test_load_tools_with_mcp(
         expected_fetch_tools     = ['fetch']
         expected_testbench_tools = ['lint_definition', 'diff_definitions', 'validate_snapshot']
 
-        tool_mgr = ToolManager(native_logger)
+        tool_mgr = ToolManager()
+        mcp_mgr = McpServerManager(stack, test_mcp_cfg)
 
-        mcp_mgr = McpServerManager(stack, test_mcp_cfg, native_logger)
+        # Launching the MCP servers will read each one's response to a "tools/list" call.
+        # This populates the internal list of tools that ToolManager.load_tools() will consume.
         await mcp_mgr.launch_servers()
 
         # Act
@@ -229,6 +216,9 @@ async def test_load_tools_with_mcp(
         # Acquire
         found_tools: list[str] = tool_mgr.list_tools()
 
+        print(f"test_load_tools_with_mcp: found_tools: length: {len(found_tools)}", file=sys.stderr) # DEBUG
+        print(f"test_load_tools_with_mcp: found_tools:\n{found_tools}", file=sys.stderr) # DEBUG
+
         # Assert
         for mcp in expected_time_tools + expected_fetch_tools + expected_testbench_tools:
             assert mcp in found_tools
@@ -236,8 +226,8 @@ async def test_load_tools_with_mcp(
 
 # remove_tool() ############################################
 
-def test_remove_tool_with_empty_toolmanager(logger_mock: LoggerMock, tool_mock: ToolMock):
-    tool_mgr = ToolManager(logger_mock)
+def test_remove_tool_with_empty_toolmanager(tool_mock: ToolMock):
+    tool_mgr = ToolManager()
     expected_result = False
 
     found_result = tool_mgr.remove_tool(tool_mock)
@@ -247,12 +237,11 @@ def test_remove_tool_with_empty_toolmanager(logger_mock: LoggerMock, tool_mock: 
 
 
 def test_remove_tool_with_fully_populated_toolmanager(
-        logger_mock: LoggerMock,
+        brute_logger: Logger,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock
     ):
     _test_remove_tool_with_populated_toolmanager(
-        logger_mock,
         loadable_tools_stub,
         tool_mock,
         True
@@ -260,12 +249,10 @@ def test_remove_tool_with_fully_populated_toolmanager(
 
 
 def test_remove_tool_with_mostly_populated_toolmanager(
-        logger_mock: LoggerMock,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock
     ):
     _test_remove_tool_with_populated_toolmanager(
-        logger_mock,
         loadable_tools_stub,
         tool_mock,
         False
@@ -273,13 +260,12 @@ def test_remove_tool_with_mostly_populated_toolmanager(
 
 
 def _test_remove_tool_with_populated_toolmanager(
-        logger_mock: LoggerMock,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
         should_add_tool_mock: bool,
 ):
     # Arrange
-    tool_mgr = ToolManager(logger_mock)
+    tool_mgr = ToolManager()
     tool_mgr.load_tools(loadable_tools_stub)
     if should_add_tool_mock:
         tool_mgr.add_tool(tool_mock)
@@ -300,19 +286,19 @@ def _test_remove_tool_with_populated_toolmanager(
 
 @pytest.mark.asyncio
 async def test_schemas_property(
-        logger_mock: LoggerMock,
+        brute_logger: Logger,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
-        generate_mcp_test_config: Callable[[str], Path],
+        generate_mcp_test_config: Callable[[str], dict],
 ):
     async with AsyncExitStack() as stack:
         # Arrange
         test_tool_name = "reverse"
 
-        mcp_mgr = McpServerManager(stack, generate_mcp_test_config(test_tool_name), logger_mock)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config(test_tool_name))
         await mcp_mgr.launch_servers()
 
-        tool_mgr = ToolManager(logger_mock)
+        tool_mgr = ToolManager()
         tool_mgr.load_tools(loadable_tools_stub)
         tool_mgr.load_tools(mcp_mgr)
         tool_mgr.add_tool(tool_mock)
@@ -342,19 +328,19 @@ async def test_schemas_property(
 
 @pytest.mark.asyncio
 async def test_builtin_tools_property(
-        logger_mock: LoggerMock,
+        brute_logger: Logger,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
-        generate_mcp_test_config: Callable[[str], Path],
+        generate_mcp_test_config: Callable[[str], dict],
 ):
     async with AsyncExitStack() as stack:
         # Arrange
         test_tool_name = "reverse"
 
-        mcp_mgr = McpServerManager(stack, generate_mcp_test_config(test_tool_name), logger_mock)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config(test_tool_name))
         await mcp_mgr.launch_servers()
 
-        tool_mgr = ToolManager(logger_mock)
+        tool_mgr = ToolManager()
         tool_mgr.load_tools(loadable_tools_stub)
         tool_mgr.load_tools(mcp_mgr)
         tool_mgr.add_tool(tool_mock)
@@ -374,20 +360,20 @@ async def test_builtin_tools_property(
 
 @pytest.mark.asyncio
 async def test_mcp_tools_property(
-        logger_mock: LoggerMock,
+        brute_logger: Logger,
         loadable_tools_stub: LoadableToolsStub,
         tool_mock: ToolMock,
-        generate_mcp_test_config: Callable[[str], Path],
+        generate_mcp_test_config: Callable[[str], dict],
 ):
     async with AsyncExitStack() as stack:
         # Arrange
         test_tool_name = "reverse"
 
-        mcp_mgr = McpServerManager(stack, generate_mcp_test_config(test_tool_name), logger_mock)
+        mcp_mgr = McpServerManager(stack, generate_mcp_test_config(test_tool_name))
 
         await mcp_mgr.launch_servers()
 
-        tool_mgr = ToolManager(logger_mock)
+        tool_mgr = ToolManager()
         tool_mgr.load_tools(loadable_tools_stub)
         tool_mgr.load_tools(mcp_mgr)
         tool_mgr.add_tool(tool_mock)
@@ -407,12 +393,12 @@ async def test_mcp_tools_property(
 
 @pytest.mark.asyncio
 async def test_call(
-        logger_mock: LoggerMock,
+        brute_logger: Logger,
         tool_mock: ToolMock,
     ):
     async with AsyncExitStack() as stack:
         # Arrange
-        tool_mgr = ToolManager(logger_mock)
+        tool_mgr = ToolManager()
         tool_mgr.add_tool(tool_mock)
 
         tool_args = { tool_mock.param_name: "broke" }
@@ -426,10 +412,10 @@ async def test_call(
 
 
 @pytest.mark.asyncio
-async def test_call_returns_error_message_when_missing_tool(logger_mock: LoggerMock):
+async def test_call_returns_error_message_when_missing_tool(brute_logger: Logger):
     async with AsyncExitStack() as stack:
         # Arrange
-        tool_mgr = ToolManager(logger_mock)
+        tool_mgr = ToolManager()
 
         bad_routing_name = "vapor_ware"
         expected_error_msg = f"\"{bad_routing_name}\" tool is not in ToolManager's collection."
@@ -443,12 +429,12 @@ async def test_call_returns_error_message_when_missing_tool(logger_mock: LoggerM
 
 @pytest.mark.asyncio
 async def test_call_returns_error_message_tool_run_method_failure(
-        logger_mock: LoggerMock,
+        brute_logger: Logger,
         tool_mock: ToolMock,
 ):
     async with AsyncExitStack() as stack:
         # Arrange
-        tool_mgr = ToolManager(logger_mock)
+        tool_mgr = ToolManager()
         tool_mgr.add_tool(tool_mock)
 
         # Force an Exception

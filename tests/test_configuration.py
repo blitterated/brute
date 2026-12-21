@@ -14,7 +14,6 @@ def test_load_settings(default_raw_settings):
         "Qwen3.8-27B-8bit"
     ]
     expected_default_model           = "Qwen3.5-9B-MLX-8bit"
-    expected_log_level               = "debug"
     expected_mcp_server_config       = "mcp_servers.json"
     expected_base_url                = "http://127.0.0.1:8000/v1"
     expected_default_key_path        = "API/oMLX/api_key"
@@ -29,7 +28,6 @@ def test_load_settings(default_raw_settings):
     for m in expected_local_models:
         assert m in settings.local_models.list
     assert(settings.local_models.default == expected_default_model)
-    assert(settings.logging.level == expected_log_level)
     assert(settings.mcp.mcp_server_config == expected_mcp_server_config)
     assert(settings.model_client.base_url == expected_base_url)
     assert(settings.secrets.default_key_path == expected_default_key_path)
@@ -49,7 +47,6 @@ def test_load_configuration_file(brute_config_path):
         "Qwen3.8-27B-8bit"
     ]
     expected_default_model           = "Qwen3.5-9B-MLX-8bit"
-    expected_log_level               = "debug"
     expected_mcp_server_config       = "mcp_servers.json"
     expected_base_url                = "http://127.0.0.1:8000/v1"
     expected_default_key_path        = "API/oMLX/api_key"
@@ -61,7 +58,6 @@ def test_load_configuration_file(brute_config_path):
     found_system_prompt           = brute_settings["Prompts"]["system"]
     found_local_models            = brute_settings["Local_Models"]["list"]
     found_default_model           = brute_settings["Local_Models"]["default"]
-    found_log_level               = brute_settings["Logging"]["level"]
     found_mcp_server_config       = brute_settings["MCP"]["mcp_server_config"]
     found_base_url                = brute_settings["Model_Client"]["base_url"]
     found_default_key_path        = brute_settings["Secrets"]["default_key_path"]
@@ -73,7 +69,6 @@ def test_load_configuration_file(brute_config_path):
     for m in expected_local_models:
         assert m in found_local_models
     assert(found_default_model == expected_default_model)
-    assert(found_log_level == expected_log_level)
     assert(found_mcp_server_config == expected_mcp_server_config)
     assert(found_base_url == expected_base_url)
     assert(found_default_key_path == expected_default_key_path)

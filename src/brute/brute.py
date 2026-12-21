@@ -12,12 +12,9 @@ import brute.config as config
 import brute.tools.builtins as builtins
 
 from .config import BruteSettings # <== Redundant, but makes for cleaner code below.
-from .logging import StdErrLogger
+from .logging import BRUTE_LOGGER_NAME, get_brute_logger
 from .tools.mcp import McpServerManager
 from .tools import ToolManager
-
-
-LOG = StdErrLogger()
 
 
 async def run_agent_loop(
@@ -100,10 +97,10 @@ async def launch_user_loop(
 
         print(f"brute_loops: launch_user_loop(): mcp_srvr_cfgs: >=>{mcp_srvr_cfgs}<=<", file=sys.stderr) # DEBUG
 
-        mcp_mgr = McpServerManager(stack, mcp_srvr_cfgs, LOG)
+        mcp_mgr = McpServerManager(stack, mcp_srvr_cfgs)
         await mcp_mgr.launch_servers()
 
-        tool_mgr = ToolManager(LOG)
+        tool_mgr = ToolManager()
         tool_mgr.add_tool(builtins.ListFilesTool())
         tool_mgr.add_tool(builtins.ReadFileTool())
         tool_mgr.add_tool(builtins.WriteFileTool())
@@ -118,7 +115,7 @@ async def launch_user_loop(
         try:
             await run_user_loop(client, tool_mgr, messages, settings)
         except(EOFError, KeyboardInterrupt):
-            LOG.info("\nEND OF LINE")
+            get_brute_logger().info("\nEND OF LINE")
 
 
 def main() -> None:

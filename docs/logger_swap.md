@@ -194,19 +194,19 @@ TODO:
       * It'd be better if the configuration was done once at startup.
       * Seems possible with `loadDict()`, but not with discrete code configuration.
 * 🚧 Swap in Python's `logging` module for StdErrLogger and NativeLogger.
-   * Remove logger parameters from functions, methods, and constructors
-      * Remove StdErrLogger and NativeLogger parameters.
-      * Python's built in `logging` module makes the logger globally available with `import logging`.
-   * `src/brute/brute.py`
-      * StdErrLogger is stored in the global `LOG` constant in `brute.py`.
-      * NativeLogger's constructor requires a `settings` instance.
+   * ✅ Remove logger parameters from functions, methods, and constructors
+      * ✅ Remove StdErrLogger and NativeLogger parameters.
+      * ✅ Python's built in `logging` module makes the logger globally available with `import logging`.
+   * ✅ `src/brute/brute.py`
+      * ✅ StdErrLogger is stored in the global `LOG` constant in `brute.py`.
+      * ✅ NativeLogger's constructor requires a `settings` instance.
       * I'd rather convert the code in `brute.py` into a class first to avoid weird context juggling.
    * `src/brute/logging/__init__.py`
       * Can't remove this until I remove the code above.
 * 🚧 Pull StdErrLogger out of this repo and into it's own.
-   * Code needs to pulled out of `brute.py` first.
-   * Maybe pull the `ansi` module in as well.
-      * `ansi` code is needed by `stdio_mcp_test_server` as well
+   * ✅ Code needs to pulled out of `brute.py` first.
+   * ✅ Maybe pull the `ansi` module in as well.
+      * ✅ `ansi` code is needed by `stdio_mcp_test_server` as well
    * __UPDATE:__ Repo created and code copied over. Just needs to be removed from brute.
 * 🚧 Pull StdIoMcpTestServer out of this repo and into it's own.
    * __UPDATE:__ Repo created and code copied over. Just needs to be removed from brute.

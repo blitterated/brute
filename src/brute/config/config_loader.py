@@ -1,9 +1,9 @@
-import sys # DEBUG
-
 import json
 import tomllib
 
 from pathlib import Path
+
+from ..logging import dbugp # DEBUG
 
 from .brute_settings import (
     BruteSettings,
@@ -75,6 +75,6 @@ def load_mcp_server_config_settings_from_file(settings: BruteSettings) -> dict:
     mcp_cfg_json: str   = mcp_cfg_path.read_text(encoding="utf-8")
     mcp_srvr_cfgs: dict = json.loads(mcp_cfg_json)
 
-    print(f"config_loader: load_mcp_server_config_settings_from_file(): mcp_srvr_cfgs: >=>{mcp_srvr_cfgs}<=<", file=sys.stderr) # DEBUG
+    dbugp(f"config_loader: load_mcp_server_config_settings_from_file(): mcp_srvr_cfgs: >=>{mcp_srvr_cfgs}<=<") # DEBUG
 
     return mcp_srvr_cfgs

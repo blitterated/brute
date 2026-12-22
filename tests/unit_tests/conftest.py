@@ -1,5 +1,3 @@
-import sys # DEBUG
-
 import json
 import pytest
 
@@ -8,6 +6,8 @@ from dataclasses import dataclass
 from logging import Logger
 from pathlib import Path
 from typing import Unpack
+
+from brute.logging import dbugp # DEBUG
 
 
 @dataclass
@@ -65,9 +65,7 @@ def generate_mcp_test_config(brute_logger: Logger) -> Callable[[str], dict]:
                 "args": [ "run", "tests/unit_tests/stdio_mcp_test_server.py" ],
             }
 
-        debug_msg = f"generate_mcp_test_config(): mcp_server_configs: >=>{mcp_server_configs}<=<" # DEBUG
-        print(debug_msg, file=sys.stderr) # DEBUG
-        brute_logger.debug(debug_msg) # DEBUG
+        dbugp(f"generate_mcp_test_config(): mcp_server_configs: >=>{mcp_server_configs}<=<") # DEBUG
 
         return mcp_server_configs
     return generate

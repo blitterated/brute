@@ -1,5 +1,3 @@
-import sys # DEBUG
-
 import asyncio
 import json
 
@@ -12,7 +10,7 @@ import brute.config as config
 import brute.tools.builtins as builtins
 
 from .config import BruteSettings # <== Redundant, but makes for cleaner code below.
-from .logging import BRUTE_LOGGER_NAME, get_brute_logger
+from .logging import BRUTE_LOGGER_NAME, get_brute_logger, dbugp # DEBUG
 from .tools.mcp import McpServerManager
 from .tools import ToolManager
 
@@ -95,7 +93,7 @@ async def launch_user_loop(
     async with AsyncExitStack() as stack:
         mcp_srvr_cfgs = config.load_mcp_server_config_settings_from_file(settings)
 
-        print(f"brute_loops: launch_user_loop(): mcp_srvr_cfgs: >=>{mcp_srvr_cfgs}<=<", file=sys.stderr) # DEBUG
+        dbugp(f"brute_loops: launch_user_loop(): mcp_srvr_cfgs: >=>{mcp_srvr_cfgs}<=<") # DEBUG
 
         mcp_mgr = McpServerManager(stack, mcp_srvr_cfgs)
         await mcp_mgr.launch_servers()

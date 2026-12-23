@@ -94,9 +94,6 @@ async def launch_user_loop(
     async with AsyncExitStack() as stack:
         mcp_srvr_cfgs = config.load_mcp_server_config_settings_from_file(settings)
 
-        dbugp("brute_loops: launch_user_loop(): mcp_srvr_cfgs:") # DEBUG
-        dbugp_json(mcp_srvr_cfgs)
-
         mcp_mgr = McpServerManager(stack, mcp_srvr_cfgs)
         await mcp_mgr.launch_servers()
 

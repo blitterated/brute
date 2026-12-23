@@ -3,7 +3,7 @@ import logging.config
 import sys
 
 
-BRUTE_LOGGER_NAME   = "BruteRootLogger"
+BRUTE_LOGGER_NAME   = "BruteLogger"
 BRUTE_LOG_FILE_NAME = "brute.log"
 LOGGING_CONFIGURED  = False
 

@@ -2,7 +2,7 @@ import json
 import logging
 import sys
 
-from .brute_logging import get_brute_logger
+from ..brute_logging import get_brute_logger
 
 
 LOGGER_AQUIRED: bool = False

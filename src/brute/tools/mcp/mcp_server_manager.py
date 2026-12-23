@@ -48,9 +48,9 @@ class McpServerManager(LoadableTools):
         return {
             "type": "function",
             "function": {
-                "name": tool.name,
+                "name":        tool.name,
                 "description": tool.description,
-                "parameters": tool.input_schema,
+                "parameters":  tool.input_schema,
             },
         }
 

@@ -5,6 +5,7 @@ from .brute_logging import (
 
 from .debug_logging import ( # DEBUG
     dbugp,                   # DEBUG
+    dbugp_json,              # DEBUG
     dbug_logging,            # DEBUG
     dump_all_loggers,        # DEBUG
     dump_logger_details,     # DEBUG

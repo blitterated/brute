@@ -9,7 +9,8 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from pathlib import Path
 
-from ...logging import get_brute_logger, dbugp # DEBUG
+from ...logging import get_brute_logger
+from ...logging import dbugp, dbugp_json # DEBUG
 from ..callable_tool import CallableTool
 from ..loadable_tools import LoadableTools
 from .mcp_tool import McpTool
@@ -22,7 +23,8 @@ class McpServerManager(LoadableTools):
         self._mcp_server_config: dict  = self._extract_mcp_server_configs(mcp_server_config)
         self._mcp_tools: list[McpTool] = []
 
-        dbugp(f"McpServerManager: init(): _mcp_server_config(): mcp_srvr_cfgs: >=>{self._mcp_server_config}<=<") # DEBUG
+        dbugp(f"McpServerManager: init(): _mcp_server_config(): mcp_srvr_cfgs:") # DEBUG
+        dbugp_json(self._mcp_server_config) # DEBUG
 
 
     # LoadableTools.tools -> Sequence[CallableTool]

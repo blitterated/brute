@@ -1,3 +1,4 @@
+import json
 import logging
 import sys
 
@@ -15,7 +16,14 @@ def stderr_print(text: str):
     """
     It just prints out text to STDERR.
     """
-    print(f"{RAW_LOG_TAG}: dbug_logging(): {text}", file=sys.stderr)
+    print(f"{RAW_LOG_TAG}: {text}", file=sys.stderr)
+
+
+def _stderr_print(text: str):
+    """
+    An internal STDERR print method that adds an extra tag denoting this file.
+    """
+    stderr_print(f"debug_logging: {text}")
 
 
 def acquire_logger():
@@ -25,10 +33,10 @@ def acquire_logger():
     global LOGGER, LOGGER_AQUIRED
 
     if(not LOGGER_AQUIRED):
-        stderr_print("Acquiring Logger") # DEBUG
+        _stderr_print("Acquiring Logger") # DEBUG
         LOGGER = get_brute_logger()
         LOGGER_AQUIRED = True
-        stderr_print(f"Logger acquired: {LOGGER.__class__.__name__}") # DEBUG
+        _stderr_print(f"Logger acquired: {LOGGER.__class__.__name__}") # DEBUG
 
 
 def dbugp(debug_msg: str):
@@ -44,15 +52,22 @@ def dbugp(debug_msg: str):
     LOGGER.debug(f"{BRUTE_LOG_TAG}: {debug_msg}")
 
 
+def dbugp_json(a_dict: dict):
+    json_lines = json.dumps(a_dict, indent=4).split("\n")
+    for line in json_lines:
+        #dbugp(f"    {line}")
+        dbugp(line)
+
+
 def dump_logger_details(logger: logging.Logger):
     """
     Dumps name, level, handlers, and formatters for a given logging.Logger.
     """
-    stderr_print(f"{logger.name} Logger:")
-    stderr_print(f"    Level:     {logging.getLevelName(logger.level)}")
+    _stderr_print(f"{logger.name} Logger:")
+    _stderr_print(f"    Level:     {logging.getLevelName(logger.level)}")
     for hndlr in logger.handlers:
-        stderr_print(f"    Handler:   {hndlr}")
-        stderr_print(f"    Formatter: {hndlr.formatter._fmt if hndlr.formatter else None}")
+        _stderr_print(f"    Handler:   {hndlr}")
+        _stderr_print(f"    Formatter: {hndlr.formatter._fmt if hndlr.formatter else None}")
 
 
 def dump_all_loggers():
@@ -62,15 +77,10 @@ def dump_all_loggers():
     all_loggers = logging.root.manager.loggerDict
     max_key_size = len(max(all_loggers, key=len))
 
-    stderr_print("All Loggers:")
+    _stderr_print("All Loggers:")
     for idx, name in enumerate(all_loggers.keys(), start=1):
         padded    = f"{name:<{max_key_size}}"
-        stderr_print(f"    {idx:>3}. {padded} {all_loggers[name]}")
-
-#    for name, lggr in all_loggers.items():
-#        colonized = f"{name}:"
-#        padded    = f"{colonized:<{max_key_size}}"
-#        stderr_print(f"    {padded} {lggr}")
+        _stderr_print(f"    {idx:>3}. {padded} {all_loggers[name]}")
 
 
 def dbug_logging():
@@ -78,11 +88,11 @@ def dbug_logging():
     A smorgasbord of Python `logging` debug information.
     """
     if(not LOGGER_AQUIRED):
-        stderr_print("ERROR: Logger not yet acquired.")
+        _stderr_print("ERROR: Logger not yet acquired.")
         return
 
     # Object ID of brute logger
-    stderr_print(f"Logger ID: {id(LOGGER)}")
+    _stderr_print(f"Logger ID: {id(LOGGER)}")
 
     # List all named loggers
     dump_all_loggers()

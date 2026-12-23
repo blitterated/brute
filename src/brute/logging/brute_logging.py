@@ -29,7 +29,7 @@ DEFAULT_LOGGING_CONFIG = {
     "loggers": {
         BRUTE_LOGGER_NAME: {
             "level": "DEBUG",
-            "handlers": ["file"],
+            "handlers": ["file", "console"],
             "propagate": False,
         },
     },

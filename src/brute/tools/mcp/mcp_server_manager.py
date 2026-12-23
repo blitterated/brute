@@ -34,7 +34,9 @@ class McpServerManager(LoadableTools):
         Return a shallow copy list of tools managed by McpServerManager instance.
         """
 
-        dbugp(f"McpServerManager: tools: _mcp_tools: >=>{self._mcp_tools}<=<") # DEBUG
+        dbugp("McpServerManager: tools: _mcp_tools:")           # DEBUG
+        for mcp in self._mcp_tools:                             # DEBUG
+            dbugp(f"    {mcp.server_name}::{mcp.routing_name}") # DEBUG
 
         return copy(self._mcp_tools)
 

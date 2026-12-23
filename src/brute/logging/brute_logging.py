@@ -37,11 +37,17 @@ DEFAULT_LOGGING_CONFIG = {
 
 
 def configure_logging():
+    """
+    Configure the Python logging module for brute.
+    """
     logging.config.dictConfig(DEFAULT_LOGGING_CONFIG)
     LOGGING_CONFIGURED = True
 
 
 def get_brute_logger() -> logging.Logger:
+    """
+    Returns a reference to the brute logger instance.
+    """
     if not LOGGING_CONFIGURED:
         configure_logging()
 

@@ -230,6 +230,16 @@ Status: ❌ Won't Do.
    * ✅ It's not necessary. Turns out I missed adding the console handler when moving to `logging.config.dictConfig()`.
 
 
+### 🚧 Move debug_logging
+
+* 🚧 Move `debug_logging` from the `logging` module into a new `logging.debug` sub-module.
+* Move `debug_logging` code from `logging/__init__.py` into `logging/debug/__init__.py`.
+   * Do not reference anything from `logging.debug` in `logging/__init__.py`.
+
+
+### Create a separate logger and config for tests.
+
+
 ### Convert `brute.py` from a script to a class.
 
 * brute needs to manage a bespoke logger instance, but that's not necessary with Python's `logging` module.

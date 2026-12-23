@@ -12,47 +12,77 @@ BRUTE_LOG_TAG = "[BRUTE]"
 
 
 def stderr_print(text: str):
-    print(text, file=sys.stderr)
+    """
+    It just prints out text to STDERR.
+    """
+    print(f"{RAW_LOG_TAG}: dbug_logging(): {text}", file=sys.stderr)
 
 
 def acquire_logger():
+    """
+    Ensure that this module's `LOGGER` is populated with a `logging.Logger` instance.
+    """
     global LOGGER, LOGGER_AQUIRED
 
     if(not LOGGER_AQUIRED):
-        stderr_print(f"{RAW_LOG_TAG}: acquire_logger(): Acquiring Logger") # DEBUG
+        stderr_print("Acquiring Logger") # DEBUG
         LOGGER = get_brute_logger()
         LOGGER_AQUIRED = True
-        stderr_print(f"{RAW_LOG_TAG}: acquire_logger(): Logger acquired: {LOGGER.__class__.__name__}") # DEBUG
+        stderr_print(f"Logger acquired: {LOGGER.__class__.__name__}") # DEBUG
 
 
 def dbugp(debug_msg: str):
+    """
+    Logs the same message twice.
+
+    Once to a `logging.Logger` instance.
+    And once directly to STDERR.
+    Each gets its own separate leading tag.
+    """
     acquire_logger()
-    stderr_print(f"{RAW_LOG_TAG}: {debug_msg}")
+    stderr_print(f"{debug_msg}")
     LOGGER.debug(f"{BRUTE_LOG_TAG}: {debug_msg}")
 
 
 def dump_logger_details(logger: logging.Logger):
-    stderr_print(f"{RAW_LOG_TAG}: dbug_logging(): {logger.name} Logger:")
-    stderr_print(f"{RAW_LOG_TAG}:     Level: {logging.getLevelName(logger.level)}")
+    """
+    Dumps name, level, handlers, and formatters for a given logging.Logger.
+    """
+    stderr_print(f"{logger.name} Logger:")
+    stderr_print(f"    Level:     {logging.getLevelName(logger.level)}")
     for hndlr in logger.handlers:
-        stderr_print(f"{RAW_LOG_TAG}:     Handler: {hndlr}")
-        stderr_print(f"{RAW_LOG_TAG}:     Formatter: {hndlr.formatter._fmt if hndlr.formatter else None}")
+        stderr_print(f"    Handler:   {hndlr}")
+        stderr_print(f"    Formatter: {hndlr.formatter._fmt if hndlr.formatter else None}")
+
 
 def dump_all_loggers():
     """
     List all running Python logging.Loggers.
     """
-    all_loggers = [f"{name}: {lggr}" for name, lggr in logging.root.manager.loggerDict.items()]
-    stderr_print(f"{RAW_LOG_TAG}: dump_all_loggers(): All Loggers:\n\t{"\n\t".join(all_loggers)}")
+    all_loggers = logging.root.manager.loggerDict
+    max_key_size = len(max(all_loggers, key=len))
+
+    stderr_print("All Loggers:")
+    for idx, name in enumerate(all_loggers.keys(), start=1):
+        padded    = f"{name:<{max_key_size}}"
+        stderr_print(f"    {idx:>3}. {padded} {all_loggers[name]}")
+
+#    for name, lggr in all_loggers.items():
+#        colonized = f"{name}:"
+#        padded    = f"{colonized:<{max_key_size}}"
+#        stderr_print(f"    {padded} {lggr}")
 
 
 def dbug_logging():
+    """
+    A smorgasbord of Python `logging` debug information.
+    """
     if(not LOGGER_AQUIRED):
-        stderr_print(f"{RAW_LOG_TAG}: dbug_logging(): ERROR: Logger not yet acquired.")
+        stderr_print("ERROR: Logger not yet acquired.")
         return
 
     # Object ID of brute logger
-    stderr_print(f"{RAW_LOG_TAG}: dbug_logging(): Logger ID: {id(LOGGER)}")
+    stderr_print(f"Logger ID: {id(LOGGER)}")
 
     # List all named loggers
     dump_all_loggers()

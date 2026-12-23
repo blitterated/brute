@@ -9,7 +9,6 @@ from logging import Logger
 
 import brute.tools.builtins as btools
 
-from brute.logging import dbugp # DEBUG
 from brute.tools import CallableTool, LoadableTools, ToolManager
 from brute.tools.mcp import McpServerManager
 
@@ -216,8 +215,8 @@ async def test_load_tools_with_mcp(
         # Acquire
         found_tools: list[str] = tool_mgr.list_tools()
 
-        dbugp(f"test_load_tools_with_mcp: found_tools: length: {len(found_tools)}") # DEBUG
-        dbugp(f"test_load_tools_with_mcp: found_tools:\n{found_tools}") # DEBUG
+        brute_logger.debug(f"test_load_tools_with_mcp: found_tools: length: {len(found_tools)}")
+        brute_logger.debug(f"test_load_tools_with_mcp: found_tools:\n{"\n    ".join(found_tools)}")
 
         # Assert
         for mcp in expected_time_tools + expected_fetch_tools + expected_testbench_tools:

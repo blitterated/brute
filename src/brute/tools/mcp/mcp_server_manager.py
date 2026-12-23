@@ -9,8 +9,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from pathlib import Path
 
-from ...logging import get_brute_logger
-from ...logging import dbugp, dbugp_json # DEBUG
+from ...logging import get_brute_logger, log_prep_json
 from ..callable_tool import CallableTool
 from ..loadable_tools import LoadableTools
 from .mcp_tool import McpTool
@@ -23,20 +22,17 @@ class McpServerManager(LoadableTools):
         self._mcp_server_config: dict  = self._extract_mcp_server_configs(mcp_server_config)
         self._mcp_tools: list[McpTool] = []
 
-        dbugp(f"McpServerManager: init(): _mcp_server_config(): mcp_srvr_cfgs:") # DEBUG
-        dbugp_json(self._mcp_server_config) # DEBUG
+        self._log.debug(f"McpServerManager: init(): _mcp_server_config(): mcp_srvr_cfgs:{log_prep_json(self._mcp_server_config)}")
 
 
-    # LoadableTools.tools -> Sequence[CallableTool]
+    # Implements LoadableTools.tools -> Sequence[CallableTool]
     @property
     def tools(self) -> Sequence[CallableTool]:
         """
         Return a shallow copy list of tools managed by McpServerManager instance.
         """
-
-        dbugp("McpServerManager: tools: _mcp_tools:")           # DEBUG
-        for mcp in self._mcp_tools:                             # DEBUG
-            dbugp(f"    {mcp.server_name}::{mcp.routing_name}") # DEBUG
+        debug_tool_list = "\n    ".join([f"{mcp.server_name}::{mcp.routing_name}" for mcp in self._mcp_tools])
+        self._log.debug(f"McpServerManager: tools: _mcp_tools:\n    {debug_tool_list}")
 
         return copy(self._mcp_tools)
 
@@ -59,13 +55,11 @@ class McpServerManager(LoadableTools):
 
         # TODO: cover with test
         if len(mcp_server_config) < 1:
-            dbugp("McpServerManager: _extract_mcp_server_configs(): WARNING: mcp_servers.json is empty.") # DEBUG
             self._log.warning("WARNING: mcp_servers.json is empty.")
             return {}
 
         # TODO: cover with test
         if mcp_servers_key not in mcp_server_config:
-            dbugp(f"McpServerManager: _extract_mcp_server_configs(): WARNING: mcp_servers.json is missing the \"{mcp_servers_key}\" key.") # DEBUG
             self._log.warning(f"WARNING: mcp_servers.json is missing the \"{mcp_servers_key}\" key.")
             return {}
 
@@ -73,7 +67,6 @@ class McpServerManager(LoadableTools):
 
         # TODO: cover with test
         if len(mcp_server_configs) < 1:
-            dbugp(f"McpServerManager: _extract_mcp_server_configs(): WARNING: the \"{mcp_servers_key}\" in mcp_servers.json is empty.") # DEBUG
             self._log.warning(f"WARNING: the \"{mcp_servers_key}\" in mcp_servers.json is empty.")
             return mcp_server_configs
 

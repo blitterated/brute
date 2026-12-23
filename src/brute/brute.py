@@ -11,7 +11,6 @@ import brute.tools.builtins as builtins
 
 from .config import BruteSettings # <== Redundant, but makes for cleaner code below.
 from .logging import BRUTE_LOGGER_NAME, get_brute_logger
-from .logging import dbugp, dbugp_json, dbug_logging # DEBUG
 from .tools.mcp import McpServerManager
 from .tools import ToolManager
 
@@ -116,8 +115,7 @@ async def launch_user_loop(
 
 
 def main() -> None:
-    dbugp(f"brute_loops: main(): Launching brute") # DEBUG
-    dbug_logging() # DEBUG
+    get_brute_logger().info(f"brute_loops: main(): Launching brute")
 
     settings = config.load_settings_from_config_file()
 

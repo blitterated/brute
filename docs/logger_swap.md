@@ -232,8 +232,3 @@ Status: ❌ Won't Do.
 ### Convert `brute.py` from a script to a class.
 
 * brute needs to manage a bespoke logger instance, but that's not necessary with Python's `logging` module.
-
-
-
-
-

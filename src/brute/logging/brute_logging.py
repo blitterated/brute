@@ -13,7 +13,7 @@ DEFAULT_LOGGING_CONFIG = {
     "version": 1,
     "formatters": {
         "default": {
-            "format": "%(asctime)s: %(name)s: %(levelname)s: %(message)s:",
+            "format": "%(asctime)s: %(name)s: %(levelname)s: %(message)s",
         },
     },
     "handlers": {

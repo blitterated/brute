@@ -40,7 +40,6 @@ class McpTool(CallableTool):
     async def run(self, args: dict) -> str:
         result = await self._session.call_tool(self._routing_name, args)
         return "\n".join(c.text for c in result.content if hasattr(c, "text"))
-        return ""
 
 
     def __copy__(self):

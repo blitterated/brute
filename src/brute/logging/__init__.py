@@ -1,6 +1,7 @@
 from .brute_logging import (
     BRUTE_LOGGER_NAME,
-    get_brute_logger
+    get_brute_logger,
+    log_prep_json,
 )
 
 from .debug_logging import ( # DEBUG

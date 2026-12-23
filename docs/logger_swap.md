@@ -180,9 +180,7 @@ Status: ❌ Won't Do.
 * There's nothing to do here. It's just capturing STDERR from an exception. No logging.
 
 
-
-
-TODO:
+### ✅ Create a configuration module
 
 * ✅ Move `load_settings()` from `brute.config.brute_settings.py` to `brute.config.config_loader.py`.
 * ✅ Make imports in `brute.config.config_loader.py` explicit with `from ... import ...`.
@@ -193,51 +191,49 @@ TODO:
    * ✅ Bumped up this task b/c `brute_logging::get_brute_logger()` takes `BruteSettings` as an argument.
       * ✅ It'd be better if the configuration was done once at startup.
       * ✅ Seems possible with `loadDict()`, but not with discrete code configuration.
-* ✅ Swap in Python's `logging` module for StdErrLogger and NativeLogger.
-   * ✅ Remove logger parameters from functions, methods, and constructors
-      * ✅ Remove StdErrLogger and NativeLogger parameters.
-      * ✅ Python's built in `logging` module makes the logger globally available with `import logging`.
-   * ✅ `src/brute/brute.py`
-      * ✅ StdErrLogger is stored in the global `LOG` constant in `brute.py`.
-      * ✅ NativeLogger's constructor requires a `settings` instance.
-      * ✅ I'd rather convert the code in `brute.py` into a class first to avoid weird context juggling.
-   * ✅ `src/brute/logging/__init__.py`
-      * ✅ Can't remove this until I remove the code above.
-* ✅ Pull StdErrLogger out of this repo and into it's own.
-   * ✅ Code needs to pulled out of `brute.py` first.
-   * ✅ Maybe pull the `ansi` module in as well.
-      * ✅ `ansi` code is needed by `stdio_mcp_test_server` as well
-   * ✅ __UPDATE:__ Repo created and code copied over. Just needs to be removed from brute.
-* 🚧 Pull StdIoMcpTestServer out of this repo and into it's own.
-   * __UPDATE:__ Repo created and code copied over. Just needs to be removed from brute.
-* 🚧 Figure out why `test_mcp_tools.py` log messages are no longer showing.
-   * 🚧 Centralize debug logging to Python's logging and directly to STDERR for comparison.
-* Enable async logging using QueueHandler and QueueListener.
-* Convert `brute.py` from a script to a class.
-   * brute needs to manage a bespoke logger instance, but that's not necessary with Python's `logging` module.
+
+
+### ✅ Swap in Python's `logging` module for StdErrLogger and NativeLogger.
+
+* ✅ Remove logger parameters from functions, methods, and constructors
+   * ✅ Remove StdErrLogger and NativeLogger parameters.
+   * ✅ Python's built in `logging` module makes the logger globally available with `import logging`.
+* ✅ `src/brute/brute.py`
+   * ✅ StdErrLogger is stored in the global `LOG` constant in `brute.py`.
+   * ✅ NativeLogger's constructor requires a `settings` instance.
+   * ✅ I'd rather convert the code in `brute.py` into a class first to avoid weird context juggling.
+* ✅ `src/brute/logging/__init__.py`
+   * ✅ Can't remove this until I remove the code above.
+
+
+### ✅ Pull StdErrLogger out of this repo and into it's own.
+
+* ✅ Code needs to pulled out of `brute.py` first.
+* ✅ Maybe pull the `ansi` module in as well.
+   * ✅ `ansi` code is needed by `stdio_mcp_test_server` as well
+* ✅ __UPDATE:__
+   * ✅ Create repo and copy code over.
+   * ✅ Remove `stdio_mcp_test_server` from brute.
+
+
+### 🚧 Pull StdIoMcpTestServer out of this repo and into it's own.
+
+* ✅ __UPDATE:__
+   * ✅ Create repo and copy code over.
+   * 🚧 Remove `stdio_mcp_test_server` from brute.
+
+
+### 🚧 Figure out why `test_mcp_tools.py` log messages are no longer showing.
+
+* ✅ Centralize debug logging to Python's logging and directly to STDERR for comparison.
+* Enable async logging using `QueueHandler` and `QueueListener`.
+
+
+### Convert `brute.py` from a script to a class.
+
+* brute needs to manage a bespoke logger instance, but that's not necessary with Python's `logging` module.
 
 
 
 
 
-src/brute/tools/mcp/mcp_server_manager.py
-27:        print(f"McpServerManager: init(): _mcp_server_config(): mcp_srvr_cfgs: >=>{self._mcp_server_config}<=<", file=sys.stderr) # DEBUG
-37:        print(f"McpServerManager: tools: _mcp_tools: >=>{self._mcp_tools}<=<", file=sys.stderr) # DEBUG
-
-src/brute/config/config_loader.py
-78:    print(f"config_loader: load_mcp_server_config_settings_from_file(): mcp_srvr_cfgs: >=>{mcp_srvr_cfgs}<=<", file=sys.stderr) # DEBUG
-
-src/brute/brute.py
-98:        print(f"brute_loops: launch_user_loop(): mcp_srvr_cfgs: >=>{mcp_srvr_cfgs}<=<", file=sys.stderr) # DEBUG
-
-tests/unit_tests/test_tool_manager.py
-219:        print(f"test_load_tools_with_mcp: found_tools: length: {len(found_tools)}", file=sys.stderr) # DEBUG
-220:        print(f"test_load_tools_with_mcp: found_tools:\n{found_tools}", file=sys.stderr) # DEBUG
-
-tests/unit_tests/test_mcp_tools.py
-34:        print(debug_msg, file=sys.stderr) # DEBUG
-73:        print(debug_msg, file=sys.stderr) # DEBUG
-77:        print(debug_msg, file=sys.stderr) # DEBUG
-
-tests/unit_tests/conftest.py
-69:        print(debug_msg, file=sys.stderr) # DEBUG

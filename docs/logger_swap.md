@@ -223,10 +223,11 @@ Status: ❌ Won't Do.
    * 🚧 Remove `stdio_mcp_test_server` from brute.
 
 
-### 🚧 Figure out why `test_mcp_tools.py` log messages are no longer showing.
+### ✅  Figure out why `test_mcp_tools.py` log messages are no longer showing.
 
 * ✅ Centralize debug logging to Python's logging and directly to STDERR for comparison.
-* Enable async logging using `QueueHandler` and `QueueListener`.
+* ❌ Enable async logging using `QueueHandler` and `QueueListener`.
+   * ✅ It's not necessary. Turns out I missed adding the console handler when moving to `logging.config.dictConfig()`.
 
 
 ### Convert `brute.py` from a script to a class.

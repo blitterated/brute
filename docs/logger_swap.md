@@ -237,7 +237,10 @@ Status: ❌ Won't Do.
    * ✅ Do not reference anything from `logging.debug` in `logging/__init__.py`.
 
 
-### Create a separate logger and log config for tests.
+### ❌ Test Logger
+
+* ❌ Create a separate logger and log config for tests.
+   * ✅ There's other ways built in to Pytest: `capsys`, `capteesys`, `capsysbinary`, `capfd`, and `capfdbinary`.
 
 
 ### Convert `brute.py` from a script to a class.

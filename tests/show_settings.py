@@ -5,6 +5,7 @@ import tomllib
 from pathlib import Path
 
 import brute.config as config
+from brute.logging.brute_logging import DEFAULT_LOGGING_CONFIG
 
 
 SEP = '-' * 60
@@ -35,3 +36,11 @@ def dump_brute_config(brute_config_path):
         raw_config = tomllib.load(bcfg)
     pretty_brute_config = json.dumps(raw_config, indent=4)
     print(f"\n\nBrute Config Settings:\n{SEP}\n\n{pretty_brute_config}")
+
+
+# uv run -m pytest tests/show_settings.py::dump_brute_logging_config
+@make_test
+@pytest.mark.exploratory
+def dump_brute_logging_config():
+    pretty_brute_logging_config = json.dumps(DEFAULT_LOGGING_CONFIG, indent=4)
+    print(f"\n\nBrute Logging Settings:\n{SEP}\n\n{pretty_brute_logging_config}")

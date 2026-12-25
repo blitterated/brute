@@ -126,3 +126,19 @@ async def test_mcp_server_config_missing_key_logs_warning(caplog):
 
         # Assert
         assert expected_log_msg in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_mcp_server_config_empty_mcpserver_key_logs_warning(caplog):
+    caplog.set_level(logging.DEBUG, logger=BRUTE_LOGGER_NAME)
+
+    async with AsyncExitStack() as stack:
+        # Arrange
+        empty_mcpservers_key_config = { "mcpServers": {} }
+        expected_log_msg = "The \"mcpServers\" key in mcp_servers.json is empty."
+
+        # Act
+        mcp_mgr = McpServerManager(stack, empty_mcpservers_key_config)
+
+        # Assert
+        assert expected_log_msg in caplog.text

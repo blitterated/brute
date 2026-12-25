@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import pytest
 
 from collections.abc import Callable
@@ -6,7 +7,8 @@ from contextlib import AsyncExitStack
 from logging import Logger
 from mcp import ClientSession, StdioServerParameters
 
-from brute.logging import log_prep_json
+from brute.logging import log_prep_json, BRUTE_LOGGER_NAME
+from brute.logging.debug import stderr_print
 from brute.tools import ToolManager
 from brute.tools.mcp import McpServerManager
 
@@ -88,3 +90,24 @@ async def test_tools_property(
 
         # Assert
         assert found_mcp_tools == expected_mcp_tools
+
+
+# @pytest.fixture() tests/conftest.py::brute_logger()
+#   brute_logging.py::get_brute_logger()
+#     brute_logging.py::configure_logging()
+#     brute_logging.py::configure_logging()
+@pytest.mark.asyncio
+async def test_empty_mcp_server_config_logs_warning(brute_logger, caplog):
+    caplog.set_level(logging.DEBUG, logger=BRUTE_LOGGER_NAME)
+
+    async with AsyncExitStack() as stack:
+        # Arrange
+        when = "teardown" # can be "setup", "call", "teardown"
+        empty_mcp_server_config = {}
+        expected_log_msg = "mcp_servers.json is empty."
+
+        # Act
+        mcp_mgr = McpServerManager(stack, empty_mcp_server_config)
+
+        # Assert
+        assert expected_log_msg in caplog.text

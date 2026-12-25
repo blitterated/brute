@@ -53,7 +53,6 @@ class McpServerManager(LoadableTools):
     def _extract_mcp_server_configs(self, mcp_server_config: dict) -> dict:
         mcp_servers_key = "mcpServers"
 
-        # TODO: cover with test
         if len(mcp_server_config) < 1:
             self._log.warning("mcp_servers.json is empty.")
             return {}

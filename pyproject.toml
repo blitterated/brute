@@ -24,7 +24,7 @@ dev = [
     "pytest-asyncio>=1.4.1.post1",
 ]
 
-[tool.pytest.ini_options]
+[tool.pytest]
 # Stops suppression of STDOUT.
 addopts = "-s"
 

@@ -97,17 +97,32 @@ async def test_tools_property(
 #     brute_logging.py::configure_logging()
 #     brute_logging.py::configure_logging()
 @pytest.mark.asyncio
-async def test_empty_mcp_server_config_logs_warning(brute_logger, caplog):
+async def test_empty_mcp_server_config_logs_warning(caplog):
     caplog.set_level(logging.DEBUG, logger=BRUTE_LOGGER_NAME)
 
     async with AsyncExitStack() as stack:
         # Arrange
-        when = "teardown" # can be "setup", "call", "teardown"
         empty_mcp_server_config = {}
         expected_log_msg = "mcp_servers.json is empty."
 
         # Act
         mcp_mgr = McpServerManager(stack, empty_mcp_server_config)
+
+        # Assert
+        assert expected_log_msg in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_mcp_server_config_missing_key_logs_warning(caplog):
+    caplog.set_level(logging.DEBUG, logger=BRUTE_LOGGER_NAME)
+
+    async with AsyncExitStack() as stack:
+        # Arrange
+        missing_key_config = { "foo": "bar", "baz": "qux" }
+        expected_log_msg = "mcp_servers.json is missing the \"mcpServers\" key."
+
+        # Act
+        mcp_mgr = McpServerManager(stack, missing_key_config)
 
         # Assert
         assert expected_log_msg in caplog.text

@@ -57,7 +57,6 @@ class McpServerManager(LoadableTools):
             self._log.warning("mcp_servers.json is empty.")
             return {}
 
-        # TODO: cover with test
         if mcp_servers_key not in mcp_server_config:
             self._log.warning(f"mcp_servers.json is missing the \"{mcp_servers_key}\" key.")
             return {}

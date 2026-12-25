@@ -25,8 +25,9 @@ dev = [
 ]
 
 [tool.pytest]
-# Stops suppression of STDOUT.
-addopts = "-s"
+addopts = [
+    "-s" # Stops suppression of STDOUT.
+]
 
 # Top level dir of tests.
 # Prevents "ImportError: attempted relative import with no known parent package".

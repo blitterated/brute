@@ -63,7 +63,6 @@ class McpServerManager(LoadableTools):
 
         mcp_server_configs = mcp_server_config["mcpServers"]
 
-        # TODO: cover with test
         if len(mcp_server_configs) < 1:
             self._log.warning(f"The \"{mcp_servers_key}\" key in mcp_servers.json is empty.")
             return mcp_server_configs

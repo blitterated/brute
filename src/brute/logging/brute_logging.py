@@ -63,7 +63,7 @@ def log_prep_json(jdict: dict, leading_indent: int=4, indent: int=4):
     leading_indent: An integer specifying the size of indentation at the beginning of every line.
     indent:         An integer specifying the size of indentation used when beautifying the JSON output.
     """
-    separator     = f"\n{" " * leading_indent}"
+    separator     = f"\n{' ' * leading_indent}"
     json_lines    = json.dumps(jdict, indent=indent).split("\n")
     indented_json = f"{separator}{separator.join(json_lines)}"
     return indented_json

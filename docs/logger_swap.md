@@ -243,6 +243,6 @@ Status: ❌ Won't Do.
    * ✅ There's other ways built in to Pytest: `capsys`, `capteesys`, `capsysbinary`, `capfd`, and `capfdbinary`.
 
 
-### Convert `brute.py` from a script to a class.
+### Separate logging configuration from acquiring a logger.
 
-* brute needs to manage a bespoke logger instance, but that's not necessary with Python's `logging` module.
+

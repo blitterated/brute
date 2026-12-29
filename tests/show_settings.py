@@ -1,11 +1,15 @@
 import pytest
 import json
+import logging
 import tomllib
 
 from pathlib import Path
 
 import brute.config as config
-from brute.logging.brute_logging import DEFAULT_LOGGING_CONFIG
+from brute.logging.brute_logging import (
+    DEFAULT_LOGGING_CONFIG,
+    configure_logging,
+)
 
 
 SEP = '-' * 60
@@ -44,3 +48,13 @@ def dump_brute_config(brute_config_path):
 def dump_brute_logging_config():
     pretty_brute_logging_config = json.dumps(DEFAULT_LOGGING_CONFIG, indent=4)
     print(f"\n\nBrute Logging Settings:\n{SEP}\n\n{pretty_brute_logging_config}")
+
+
+# uv run -m pytest tests/show_settings.py::dump_configured_loggers
+@make_test
+@pytest.mark.exploratory
+def dump_configured_loggers():
+    configure_logging(),
+    loggers = [name for name in logging.root.manager.loggerDict]
+    pretty_logger_list = "\n\t".join(loggers)
+    print(f"\n\nCurrent Loggers:\n{SEP}\n\t{pretty_logger_list}")

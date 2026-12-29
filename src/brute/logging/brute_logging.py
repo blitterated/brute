@@ -37,20 +37,40 @@ DEFAULT_LOGGING_CONFIG = {
 }
 
 
-def configure_logging():
+def configure_logging(
+    config: dict=DEFAULT_LOGGING_CONFIG,
+    force: bool=False,
+) -> bool:
     """
     Configure the Python logging module for brute.
+
+    config: A dict containing an appropriate logging configuration.
+    force:  Configure logging even if already configured previously.
+
+    Returns a bool.
+    True means configuration was run.
+    False means configuration was skipped due to previous configuration.
     """
-    logging.config.dictConfig(DEFAULT_LOGGING_CONFIG)
+    global LOGGING_CONFIGURED
+
+    if LOGGING_CONFIGURED and (not force):
+        return False
+
+    logging.config.dictConfig(config)
     LOGGING_CONFIGURED = True
+
+    return True
 
 
 def get_brute_logger() -> logging.Logger:
     """
     Returns a reference to the brute logger instance.
+
+    If BruteLogger hasn't been configured yet, config_logging() will be run with DEFAULT_LOGGING_CONFIG, and a warning will be issued.
     """
     if not LOGGING_CONFIGURED:
         configure_logging()
+        logging.getLogger(BRUTE_LOGGER_NAME).warning("BruteLogger was unconfigured. Default configuration used.")
 
     return logging.getLogger(BRUTE_LOGGER_NAME)
 

@@ -3,8 +3,11 @@ import pytest
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from logging import Logger
 from pathlib import Path
 from typing import Unpack
+
+from brute.logging import log_prep_json
 
 
 @dataclass
@@ -47,46 +50,22 @@ def generate_expected_markdown_file(
 
 
 @pytest.fixture()
-def create_mcp_test_config_file(tmp_path: Path) -> Callable[[dict], Path]:
-    """
-    Generate and return a temp mcpServers.json file for testing purposes.
-    """
-    def generate(mcp_cfg: dict) -> Path:
-        mcp_cfg_content = json.dumps(mcp_cfg)
-        mcp_test_cfg_file = tmp_path / "mcpServers.json"
-        mcp_test_cfg_file.write_text(mcp_cfg_content, encoding="utf-8")
-        return mcp_test_cfg_file
-    return generate
-
-
-def generate_mcp_test_config(*mcp_server_names: str) -> dict:
+def generate_mcp_test_config(brute_logger: Logger) -> Callable[[str], dict]:
     """
     Create config for an mcpServers.json config file.
 
     All servers will point to an instance of stdio_mcp_test_server.py.
     """
-    mcpServerConfigs: dict = { "mcpServers": {} }
+    def generate(*mcp_server_names: str) -> dict:
+        mcp_server_configs: dict = { "mcpServers": {} }
 
-    for mcp in mcp_server_names:
-        mcpServerConfigs["mcpServers"][mcp] = {
-            "command": "uv",
-            "args": [ "run", "tests/unit_tests/stdio_mcp_test_server.py" ],
-        }
+        for mcp in mcp_server_names:
+            mcp_server_configs["mcpServers"][mcp] = {
+                "command": "uv",
+                "args": [ "run", "tests/unit_tests/stdio_mcp_test_server.py" ],
+            }
 
-    return mcpServerConfigs
+        brute_logger.debug(f"generate_mcp_test_config(): mcp_server_configs:{log_prep_json(mcp_server_configs)}")
 
-
-@pytest.fixture()
-def generate_mcp_test_config_file(
-    create_mcp_test_config_file: Callable[[str], Path]
-) -> Callable[[str], Path]:
-    """
-    Generate and return an mcpServers.json file for testing purposes.
-
-    Each server entry will use one of the routing_names passed in, and
-    each will also point to an instance of stdio_mcp_test_server.py.
-    """
-    def generate(*mcp_server_names: str) -> Path:
-        mcp_test_cfg_content = generate_mcp_test_config(*mcp_server_names)
-        return create_mcp_test_config_file(mcp_test_cfg_content)
+        return mcp_server_configs
     return generate

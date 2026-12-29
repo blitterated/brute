@@ -1,17 +1,18 @@
+import logging
 import textwrap
 
 from contextlib import AsyncExitStack
 
+from ..logging import get_brute_logger
 from .callable_tool import CallableTool
 from .loadable_tools import LoadableTools
-from ..logging import Loggable
 from .builtins import BuiltinTool
 from .mcp import McpTool
 
 
 class ToolManager:
-    def __init__(self, log: Loggable):
-        self._log: Loggable = log
+    def __init__(self):
+        self._log: logging.Logger = get_brute_logger()
         self._tools: dict[str, CallableTool] = {}
 
 

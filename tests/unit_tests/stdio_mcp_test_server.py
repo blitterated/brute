@@ -92,22 +92,6 @@ class StdIoMcpTestServer(metaclass=StdIoMcpTestServerMeta):
     """
 
 
-    def __init__(self, enable_logging: bool):
-        #self.meta = type(StdIoMcpTestServer)
-        self.logging_enabled = enable_logging
-
-
-    def log(self, msg: str) -> None:
-        """
-        Basic logging to STDERR.
-
-        Logging to STDOUT would corrupt the communication between the STDIO MCP server and client.
-        """
-        if self.logging_enabled:
-            sys.stderr.write(f"{ansi.fg.bright.yellow}[STDIO_TEST_MCP]: {msg}{ansi.reset}\n")
-            sys.stderr.flush()
-
-
     def emit(self, payload: dict) -> None:
         """
         Print one JSON object per line and flush immediately.
@@ -188,6 +172,7 @@ class StdIoMcpTestServer(metaclass=StdIoMcpTestServerMeta):
 
             if method == "notifications/initialized":
                 # Nothing else to do except log the call.
+                # TODO: Log the call.
                 continue
 
             request_id: int = self.extract_request_id_from_json(request)
@@ -238,5 +223,4 @@ class StdIoMcpTestServer(metaclass=StdIoMcpTestServerMeta):
 
 
 if __name__ == "__main__":
-    enable_logging: bool = False
-    StdIoMcpTestServer(enable_logging).main()
+    StdIoMcpTestServer().main()

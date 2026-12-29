@@ -23,3 +23,6 @@ Thumbs.db
 \#*#
 *.swo
 *.swp
+
+# Log files
+*.log

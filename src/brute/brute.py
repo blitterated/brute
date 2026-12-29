@@ -1,22 +1,18 @@
 import asyncio
 import json
-import tomllib
 
 from contextlib import AsyncExitStack
 from mcp import ClientSession, StdioServerParameters
 from openai import AsyncOpenAI
-from pathlib import Path
 
 import brute
+import brute.config as config
 import brute.tools.builtins as builtins
 
-from .config import BruteSettings, load_settings
-from .logging import StdErrLogger
+from .config import BruteSettings # <== Redundant, but makes for cleaner code below.
+from .logging import BRUTE_LOGGER_NAME, get_brute_logger
 from .tools.mcp import McpServerManager
 from .tools import ToolManager
-
-
-LOG = StdErrLogger()
 
 
 async def run_agent_loop(
@@ -84,15 +80,6 @@ async def run_user_loop(
         print(f"\nBot> {response}\n")
 
 
-def _locate_project_root_folder() -> Path:
-    current_folder = Path(__file__).resolve().parent
-    while current_folder != current_folder.parent:
-        if (current_folder / "pyproject.toml").exists():
-            return current_folder
-        current_folder = current_folder.parent
-    raise FileNotFoundError("project root not found.")
-
-
 async def launch_user_loop(
     settings: BruteSettings,
 ) -> None:
@@ -104,15 +91,12 @@ async def launch_user_loop(
     Enters the user prompt loop.
     """
     async with AsyncExitStack() as stack:
-        project_root = _locate_project_root_folder()
-        mcp_cfg_path = project_root / "config" / settings.mcp.mcp_server_config
+        mcp_srvr_cfgs = config.load_mcp_server_config_settings_from_file(settings)
 
-        LOG.info(f"\nbrute config path: {mcp_cfg_path}")
-
-        mcp_mgr = McpServerManager(stack, mcp_cfg_path, LOG)
+        mcp_mgr = McpServerManager(stack, mcp_srvr_cfgs)
         await mcp_mgr.launch_servers()
 
-        tool_mgr = ToolManager(LOG)
+        tool_mgr = ToolManager()
         tool_mgr.add_tool(builtins.ListFilesTool())
         tool_mgr.add_tool(builtins.ReadFileTool())
         tool_mgr.add_tool(builtins.WriteFileTool())
@@ -127,19 +111,13 @@ async def launch_user_loop(
         try:
             await run_user_loop(client, tool_mgr, messages, settings)
         except(EOFError, KeyboardInterrupt):
-            LOG.info("\nEND OF LINE")
-
-def _load_settings_from_config_file() -> BruteSettings:
-    project_root = _locate_project_root_folder()
-    brute_config = project_root / "config" / "brute.toml"
-    with open(brute_config, "rb") as bcfg:
-        raw_config = tomllib.load(bcfg)
-    settings = load_settings(raw_config)
-    return settings
+            get_brute_logger().info("\nEND OF LINE")
 
 
 def main() -> None:
-    settings = _load_settings_from_config_file()
+    get_brute_logger().info(f"brute_loops: main(): Launching brute")
+
+    settings = config.load_settings_from_config_file()
 
     # Entrypoint into async
     asyncio.run(launch_user_loop(settings))

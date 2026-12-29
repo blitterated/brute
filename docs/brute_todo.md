@@ -50,10 +50,12 @@
 * Add Commands
    * `/memory` - Show contents of current session's conversation.
    * `/models` - List AI models available in config.
-   * `/model \<name>` - Switch to another model.
-   * `/schema \<tool\_name>` - Show JSON schema for a given tool.
+   * `/model <name>` - Switch to another model.
+   * `/schema <tool_name>` - Show JSON schema for a given tool.
    * `/tools` - List available tools
    * `/quit` - Quit the session.
+
+See `add_commands.md`
 
 
 ## Backlog
@@ -65,4 +67,6 @@
 * Configuration
    * Secret manager
    * Models
+* Add model specific tool call detection
+* Add other secret management providers
 * Harness2

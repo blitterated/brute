@@ -32,6 +32,19 @@
 * ✅ StdIoMcpTestServer
 
 
+### Configuration
+
+* ✅ Add Config module
+   * ✅ Everything already in brute
+   * ✅ MCP servers
+      * ✅ Remove from McpServerManager Moved to mcp_servers.json
+
+
+### Logging
+
+* See `logger_swap.md`
+
+
 ### Commands
 
 * Add Commands
@@ -41,14 +54,6 @@
    * `/schema \<tool\_name>` - Show JSON schema for a given tool.
    * `/tools` - List available tools
    * `/quit` - Quit the session.
-
-
-### Configuration
-
-* ✅ Add Config module
-   * ✅ Everything already in brute
-   * ✅ MCP servers
-      * ✅ Remove from McpServerManager Moved to mcp_servers.json
 
 
 ## Backlog
